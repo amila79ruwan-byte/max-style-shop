@@ -99,3 +99,26 @@ footer b{color:var(--gold-l)}
   .circs{max-width:none!important}
   .ngrid{grid-template-columns:repeat(4,1fr)}
 }
+
+/* category card with no photo yet: show an icon */
+.circs .cp.noimg{display:grid;place-items:center;background:linear-gradient(160deg,#fff8e1,#f1e2b0)}
+.circs .cp.noimg::after{content:attr(data-ic);font-size:min(9vw,40px);line-height:1}
+
+/* ===== compact: trust strip as one thin row ===== */
+.trust{margin:8px 10px 0;gap:4px}
+.trust div{display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;border-width:1.5px;border-radius:999px;font-size:9.5px;line-height:1;box-shadow:none}
+.trust svg{display:inline-block;margin:0;width:9px;height:9px;padding:3px;flex:none}
+.promo2{margin-top:6px;padding:6px 12px 6px 32px;font-size:13px}
+.promo2::before{left:12px;width:11px;height:11px}
+
+/* ===== compact: shorter category cards ===== */
+.catbox{padding:8px 6px 6px}
+.catbox .sh{padding-bottom:6px}
+.catbox .sh h2{font-size:16px}
+.catbox .sh h2 svg{width:18px;height:18px}
+.catbox .va{padding:4px 22px 4px 12px;font-size:12px}
+.circs{gap:4px}
+.circs button{padding:3px 2px 3px;gap:1px;border-radius:8px}
+.circs .cp{aspect-ratio:4/3;border-radius:6px}
+.circs .cp.noimg::after{font-size:min(6vw,26px)}
+.circs button span{font-size:8.5px;min-height:2.2em;line-height:1.1}
