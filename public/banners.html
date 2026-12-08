@@ -150,7 +150,7 @@ $("#add").onclick = async () => {
 };
 
 // ---- Category circle photos ----
-const CIRCS = [["dresses", "Dresses"], ["phone", "Phone"], ["school", "School"], ["bags", "Bags"]];
+const CIRCS = [["dresses", "Dresses"], ["phone", "Phone Accessories"], ["toys", "Toys"], ["electric", "Electrical Items"], ["umbrella", "Umbrellas"], ["bags", "Bags"], ["school", "School Items & Books"], ["new", "New Arrivals"], ["men", "Men's Fashion"], ["women", "Women's Fashion"]];
 async function cropSquare(file) {
   const img = await createImageBitmap(file);
   const s = Math.min(img.width, img.height);
