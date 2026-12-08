@@ -19,6 +19,23 @@
   if(typeof toggleWish==="function"){const tw=toggleWish;toggleWish=function(id){tw(id);renderNew();};}
   renderNew();
 
+  // Category cards with no photo yet: New Arrivals takes the newest product photo, the rest show an icon
+  const ICON={dresses:"👗",phone:"📱",toys:"🧸",electric:"💡",umbrella:"☂️",bags:"👜",school:"📚",new:"✨",men:"👔",women:"👚"};
+  function fillCats(){
+    document.querySelectorAll(".circs button[data-circ]").forEach(b=>{
+      const c=b.dataset.circ,cp=b.querySelector(".cp");if(!cp||c==="flash")return;
+      if(!cp.style.backgroundImage&&c==="new"&&typeof PRODUCTS!=="undefined"){
+        const p=PRODUCTS.slice().sort((x,y)=>y.id-x.id).find(x=>x.image);
+        if(p)cp.style.backgroundImage='url("'+p.image+'")';
+      }
+      const empty=!cp.style.backgroundImage;
+      cp.classList.toggle("noimg",empty);
+      if(empty)cp.dataset.ic=ICON[c]||"🛍️";
+    });
+  }
+  if(typeof renderCircs==="function"){const rc=renderCircs;renderCircs=function(){rc();fillCats();setTimeout(fillCats,1500);setTimeout(fillCats,4000);};}
+  fillCats();
+
   // View All buttons
   document.querySelectorAll("[data-va]").forEach(b=>b.addEventListener("click",()=>{
     const v=b.dataset.va;
