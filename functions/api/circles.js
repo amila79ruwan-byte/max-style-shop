@@ -5,7 +5,7 @@ import { readJson } from "../_lib/json.js";
 // The table is created automatically the first time, so no SQL has to be run.
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
 const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
-const KEYS = ["dresses", "phone", "school", "bags"];
+const KEYS = ["dresses", "phone", "toys", "electric", "umbrella", "bags", "school", "new", "men", "women"];
 
 async function ensure(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS circle_photos (k TEXT PRIMARY KEY, image TEXT NOT NULL, updated INTEGER DEFAULT 0)").run();
