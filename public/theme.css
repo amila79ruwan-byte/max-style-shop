@@ -1,0 +1,101 @@
+/* ===== MAX STYLE black & gold theme (home page). Loaded last, so it wins over shop.css and the inline styles ===== */
+:root{--gold:#d4a72c;--gold-l:#f6d77a;--gold-d:#9c7210;--gold-g:linear-gradient(135deg,#a77b14 0%,#f6d77a 45%,#d4a72c 60%,#8a640f 100%);--red:#e8192c;--navy:#1d2f8f;--bg:#0a0a0a}
+body{background:radial-gradient(120% 60% at 50% 0%,#2a2108 0%,var(--bg) 55%) fixed,var(--bg);color:#fff;padding-bottom:84px}
+h2{font-family:'Poppins',sans-serif}
+
+/* header: white on the logo side fading to black on the icon side */
+header{background:linear-gradient(90deg,#fff 0%,#fff 52%,#1a1a1a 80%,#000 100%);border-bottom:1px solid var(--gold)}
+.logo b{font-family:'Poppins',sans-serif;font-size:26px;font-weight:700;color:#111;letter-spacing:.5px}
+.logo b span{background:var(--gold-g);-webkit-background-clip:text;background-clip:text;color:transparent}
+#menuBtn svg{stroke:#111}
+.hr .ib svg{stroke:#fff}
+#langBtn{background:transparent!important;color:var(--gold-l);border-color:var(--gold)!important}
+.badge{background:var(--gold-g);color:#111;box-shadow:0 0 0 2px #000}
+.sbar{background:#111;border-color:#2a2a2a}
+.sbar input{background:#1b1b1b;color:#fff;border-color:#3a3020}
+
+/* banner */
+.banner{margin:10px 10px 0;width:auto;border-radius:16px;border:1px solid rgba(246,215,122,.55);box-shadow:0 0 18px rgba(212,167,44,.35)}
+.banner .bn-dots i{background:rgba(255,255,255,.5)}
+.banner .bn-dots i.on{background:#fff}
+
+/* trust: four white cards with a gold rim */
+.trust{background:none;border:0;box-shadow:none;margin:10px 10px 0;padding:0;gap:6px}
+.trust div{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:8px 2px 7px;font-size:11px;color:#111;box-shadow:0 0 10px rgba(212,167,44,.35)}
+.trust svg{--c1:#3550d6;--c2:var(--navy);width:16px;height:16px;padding:6px}
+.trust div:nth-child(n){--c1:#3550d6;--c2:var(--navy)}
+
+/* 10% strip: gold pill */
+.promo2{position:relative;margin:8px 10px 0;padding:9px 12px 9px 36px;background:var(--gold-g);border:0;border-radius:999px;color:#111;font-size:14px;font-weight:700;box-shadow:0 2px 10px rgba(212,167,44,.4)}
+.promo2::before{content:"";position:absolute;left:14px;top:50%;width:14px;height:14px;transform:translateY(-50%) rotate(45deg);background:#111;border-radius:2px 2px 2px 8px}
+
+/* section headers + View All pills */
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px}
+.sh h2{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:700;color:#111}
+.sh h2 svg{width:22px;height:22px;fill:#111;stroke:none}
+.va{flex:none;border:0;border-radius:999px;padding:6px 26px 6px 14px;font-size:13px;font-weight:700;color:#111;background:var(--gold-g);position:relative;box-shadow:0 2px 8px rgba(212,167,44,.4)}
+.va::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.va.red{background:linear-gradient(135deg,#ff3b3b,#c8101f);color:#fff;box-shadow:0 2px 10px rgba(232,25,44,.45)}
+.va:active{transform:scale(.95)}
+
+/* categories: 5 x 2 grid of white cards inside a gold framed panel */
+.catbox{margin:10px 10px 0;padding:10px 8px 8px;border-radius:16px;background:linear-gradient(180deg,#fdfbf4,#efe8d6);border:2px solid var(--gold);box-shadow:0 0 16px rgba(212,167,44,.4)}
+.circs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0!important;max-width:none!important}
+.circs .fs{display:none!important}
+.circs button{background:#fff;border-radius:10px;padding:5px 3px 6px;gap:3px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.circs .cp{width:100%!important;height:auto!important;aspect-ratio:1/1;border:0;border-radius:8px;background-color:#f4f1e8;background-size:contain}
+.circs button span{font-size:9.5px;font-weight:700;line-height:1.15;white-space:normal;text-transform:uppercase;color:#111;min-height:2.3em;display:flex;align-items:center}
+
+/* light panels for flash deals and new items */
+#flashBox,#newBox{margin:12px 10px 0;padding:12px 8px 10px;border-radius:16px;background:linear-gradient(180deg,#fff,#eeeeee)}
+.fdh{padding:0 2px 8px}
+.fdh h2{color:var(--red)}
+.fdh h2 svg{fill:var(--red)}
+.fdw{padding-bottom:4px;margin:0 -8px}
+.fdt{padding-left:8px}
+.fdi{flex:0 0 140px;width:140px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.fdp{border-radius:0;box-shadow:none}
+.fdp b{top:8px;left:8px;border-radius:999px;padding:3px 9px;font-size:11.5px}
+.fdn{font-size:14px;color:#111;margin:6px 8px 0}
+.fdr{font-size:15px;color:var(--red);padding:0 8px 8px}
+
+/* new items: 2-column cards with a NEW tab and a heart */
+.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ni{position:relative;background:#fff;border-radius:12px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;color:#111}
+.ni .ip{aspect-ratio:1/1;background:#f4f1e8;display:grid;place-items:center;font-size:36px;font-weight:700;color:var(--gold)}
+.ni .ip img{width:100%;height:100%;object-fit:cover}
+.ni .tag{position:absolute;top:0;left:0;z-index:2;background:#111;color:var(--gold-l);font-size:12px;font-weight:700;padding:4px 12px 4px 8px;border-radius:0 0 14px 0}
+.ni .heart{top:6px;right:6px;width:32px;height:32px}
+.ni .heart svg{stroke:#111}
+.ni .heart.on svg{stroke:var(--red);fill:var(--red)}
+.ni .nn{font-size:14px;padding:7px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni .nr{font-size:15px;font-weight:700;color:var(--red);padding:0 8px 8px}
+.ni .nr s{font-size:12px;font-weight:400;color:#999;margin-left:4px}
+
+/* product list below */
+#shop{scroll-margin-top:70px}
+.chips{margin-top:14px}
+.chips button{background:#161616;color:#eee;border-color:#3a3020}
+.chips button.on{background:var(--gold-g);color:#111;border-color:transparent}
+.pgrid .card{border:0;border-radius:12px;overflow:hidden;color:#111}
+.pgrid .add{background:var(--gold-g);color:#111;font-weight:700;border-radius:999px}
+.empty{color:#bbb}
+footer{background:#000;color:#aaa;border-top:1px solid #3a3020}
+footer b{color:var(--gold-l)}
+
+/* bottom nav: black bar, gold dividers, gold pill on the active button */
+.bn{height:66px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;background:#000;border-top:1px solid var(--gold);display:flex;gap:0;box-sizing:content-box}
+.bn button{flex:1;height:54px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;border-radius:999px}
+.bn button+button{border-left:1px solid rgba(212,167,44,.6);border-radius:0}
+.bn button.on{background:var(--gold-g);color:#111;border-radius:999px;border-left:0;box-shadow:0 0 12px rgba(212,167,44,.5)}
+.bn button.on+button{border-left:0}
+.bn svg{width:24px!important;height:24px!important;stroke:currentColor}
+.bn em{font-style:normal;font-size:12.5px;font-weight:700}
+.bn .badge{top:2px;right:calc(50% - 22px)}
+.fab{bottom:92px}
+
+@media(min-width:900px){
+  .bn{width:480px}
+  .circs{max-width:none!important}
+  .ngrid{grid-template-columns:repeat(4,1fr)}
+}
