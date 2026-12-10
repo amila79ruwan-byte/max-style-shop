@@ -6,7 +6,7 @@ function renderCircs(){
     let src=m[c];   // an uploaded photo wins; otherwise the first product photo of that category
     if(!src){
       const cats=c==="dresses"?DRESS_CATS.map(x=>x[0]):[c];
-      const p=PRODUCTS.find(x=>x.image&&(c==="all"||cats.includes(x.cat)));
+      const p=PRODUCTS.find(x=>x.image&&(c==="all"||(c==="new"?newIds.has(x.id):cats.includes(x.cat))));
       if(p)src=p.image;
     }
     if(src)cp.style.backgroundImage='url("'+src+'")';
