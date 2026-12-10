@@ -96,3 +96,51 @@ html{overflow-x:clip}
   .circs{justify-content:center}
 }
 @media(min-width:900px){.bn{width:480px}}
+
+
+/* =====================================================================
+   v2 changes
+   1 fit the screen width   2 5 categories + All, shorter, sticky
+   3 top bar scrolls away   4 bottom nav never moves   5 offer row auto-runs
+   ===================================================================== */
+
+/* ---- 1. page never wider than the screen ---- */
+html{overflow-x:hidden;scroll-padding-top:76px}
+body{overflow-x:visible;width:100%;max-width:100%;position:relative}
+main{width:100%;max-width:100%;overflow-x:clip}
+.pgrid>*{min-width:0}
+/* closed drawers sit off-screen (translateX) - hide them so they cannot widen the page */
+.dr{visibility:hidden;transition:transform .25s,visibility 0s linear .25s}
+.dr.on{visibility:visible;transition:transform .25s,visibility 0s}
+
+/* ---- 3. top bar (MAX STYLE + menu/search) scrolls up and away; the category row stays on top ---- */
+header{position:relative}
+.catbox{position:sticky;top:0;z-index:28;padding:5px 0;background:#0a0a0a;border-bottom:1px solid rgba(201,162,74,.45);box-shadow:0 4px 10px rgba(0,0,0,.5)}
+
+/* ---- 2. categories: Dresses, Bags, Shoes, Accessories, Men's Fashion + All - one row, fits the screen, low height ---- */
+.circs{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:4px;overflow:visible;padding:0 6px;scroll-snap-type:none}
+.circs button{flex:1 1 0;min-width:0;padding:3px 1px;gap:2px;border-radius:10px;box-shadow:0 0 6px rgba(236,200,100,.45)}
+.circs .cp{aspect-ratio:1/.55;border-radius:7px}
+.circs .cp.noimg::after{font-size:18px}
+.circs button span{font-size:clamp(8px,2.35vw,11px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.1px}
+/* "All" mark at the end of the row */
+.circs button[data-circ="all"]{background:var(--gold-g);border-color:var(--gold-l)}
+.circs button[data-circ="all"] .cp{background-image:none!important;background:rgba(255,255,255,.4);display:grid;place-items:center}
+.circs button[data-circ="all"] .cp::after{content:"\1F6CD\FE0F";font-size:18px;line-height:1}
+.circs button[data-circ="all"] span{font-weight:700;color:#111}
+@media(min-width:760px){.circs{max-width:640px;margin:0 auto}}
+
+/* ---- 4. bottom nav: fixed to the screen, same width, never moves while scrolling ---- */
+@media(max-width:899px){
+  .bn{position:fixed!important;left:0;right:0;bottom:0!important;width:100%;max-width:100%;transform:translateZ(0)}
+}
+
+/* ---- 5. offer row: runs by itself (pauses while a finger is on it) ---- */
+.pgrid{--ow:calc((100vw - 40px)/3)}
+.offrow{grid-column:1/-1;overflow:hidden;margin:0 -10px;padding:0 0 2px 10px}
+.offtrack{display:flex;width:max-content;animation:offRun var(--off-dur,16s) linear infinite;will-change:transform}
+.offrow:active .offtrack{animation-play-state:paused}
+.offtrack .card{flex:0 0 var(--ow);width:var(--ow);margin-right:10px;grid-column:auto}
+@keyframes offRun{to{transform:translateX(-50%)}}
+@media(min-width:760px){.pgrid{--ow:220px}}
+@media(prefers-reduced-motion:reduce){.offtrack{animation:none}.offrow{overflow-x:auto}}
