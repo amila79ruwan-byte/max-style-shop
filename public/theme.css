@@ -132,7 +132,7 @@ header{position:relative}
 
 /* ---- 4. bottom nav: fixed to the screen, same width, never moves while scrolling ---- */
 @media(max-width:899px){
-  .bn{position:fixed!important;left:0;right:0;bottom:0!important;width:100%;max-width:100%;transform:translateZ(0)}
+  .bn{position:fixed!important;left:0;right:0;bottom:0!important;width:auto;transform:translateZ(0)}
 }
 
 /* ---- 5. offer row: runs by itself (pauses while a finger is on it) ---- */
