@@ -67,7 +67,7 @@
     const byId=new Map(PRODUCTS.map(p=>[p.id,p]));
     // % off from the old price and the real price ("30% OFF"); "OFFER" when no old price was set
     const pctOf=p=>{const o=Number(p.old_price)||0,n=Number(p.price)||0;return o>n&&n>=0?Math.round((o-n)*100/o):0;};
-    const offers=[],belt=[];
+    const offers=[];
     g.querySelectorAll(".card").forEach(c=>{
       c.classList.remove("c3");
       const p=byId.get(pid(c));if(!p)return;
@@ -75,13 +75,13 @@
         let s=c.querySelector(".off");
         if(!s){s=document.createElement("span");s.className="off";c.insertBefore(s,c.firstChild);}
         s.textContent=pctOf(p)>0?pctOf(p)+"% OFF":"OFFER";
-        offers.push(c);
+        offers.push([Number(p.feat_order)||0,c]);
       }
-      if(Number(p.feat_order)>0)belt.push([Number(p.feat_order),c]);
     });
-    // home view: the running belt = the products that got a "Belt position" (1-15) in the admin, in that order.
-    // No product has a position yet: the offers run instead. The row is repeated so it loops without a gap.
-    const chosen=belt.length?belt.sort((a,b)=>a[0]-b[0]).slice(0,15).map(e=>e[1]):offers.slice(0,15);
+    // home view: the running belt shows the OFFER products only. Those with a "Belt position" (1-15) come first, in that order,
+    // then the other offers. The row is repeated so it loops without a gap.
+    const withPos=offers.filter(e=>e[0]>0).sort((a,b)=>a[0]-b[0]),noPos=offers.filter(e=>!(e[0]>0));
+    const chosen=withPos.concat(noPos).slice(0,15).map(e=>e[1]);
     if(home&&chosen.length>=1){
       const first=chosen;
       const row=document.createElement("div");row.className="offrow";
