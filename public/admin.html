@@ -308,7 +308,7 @@ body{padding-bottom:88px}
     <input id="discpct" type="number" inputmode="numeric" min="1" max="90" placeholder="Discount % (optional, e.g. 20)">
     <div id="saleinfo" style="display:none;background:#e8f6ec;color:#1a7f37;border-radius:8px;padding:10px 12px;margin:0 0 8px;font-weight:700;font-size:15px"></div>
     <div class="hint">With a Discount %, the Price above is the price BEFORE the discount. The reduced price is worked out for you and that is what the customer pays. The shop shows the old price crossed out, a red -% OFF tag, and the product goes into Flash deals.</div>
-    <div class="hint">Belt position 1-15 = shown in the moving belt on the home page, in that order (the belt shows the discount, e.g. "30% OFF", and never the NEW label). If another product already has the same number, it is removed from the belt. If no product has a number, the offers run in the belt instead.</div>
+    <div class="hint">The moving belt on the home page shows the OFFER products only (with the discount, e.g. "30% OFF", and no NEW label). Belt position 1-15 sets the order: numbered products come first in that order, then the other offers. If another product already has the same number, it loses it.</div>
     <input id="sizes" placeholder="Sizes, comma separated (e.g. S,M,L,XL). Leave empty for no sizes">
     <div class="chips" id="sizechips"></div>
     <input id="colors" placeholder="Colors, comma separated. Add #hex for exact color, e.g. Black,Navy:#1f2a44,Beige:#d8c3a5. Leave empty for none">
@@ -452,7 +452,7 @@ const hdr=()=>({"content-type":"application/json","x-admin-password":pw});
 const DISTRICTS=["Colombo","Gampaha","Kalutara","Kandy","Matale","Nuwara Eliya","Galle","Matara","Hambantota","Jaffna","Kilinochchi","Mannar","Vavuniya","Mullaitivu","Batticaloa","Ampara","Trincomalee","Kurunegala","Puttalam","Anuradhapura","Polonnaruwa","Badulla","Monaragala","Ratnapura","Kegalle"];
 $("#oe_dist").innerHTML=DISTRICTS.map(d=>`<option>${d}</option>`).join("");
 // Slider position selector (1-15). Empty = not shown in the slider.
-$("#feat").innerHTML='<option value="">Belt position: not on the belt</option>'+Array.from({length:15},(_,i)=>`<option value="${i+1}">Belt position ${i+1}</option>`).join("");
+$("#feat").innerHTML='<option value="">Belt position: no number</option>'+Array.from({length:15},(_,i)=>`<option value="${i+1}">Belt position ${i+1}</option>`).join("");
 
 // Product categories (value used by the shop, label shown here)
 const CATS=[["women","Women"],["men","Men"],["kids","Kids"],["bedsheets","Bed Sheets"],["towels","Towels"],["pillows","Pillows"],["phone","Phone Accessories"],["toys","Toys"],["electric","Electrical Items"],["umbrella","Umbrellas"],["bags","Bags"],["school","School Items & Books"]];
