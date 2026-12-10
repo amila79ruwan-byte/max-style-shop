@@ -1,270 +1,98 @@
-/* ===== MAX STYLE black & gold theme (home page). Loaded last, so it wins over shop.css and the inline styles ===== */
-:root{--gold:#d4a72c;--gold-l:#f6d77a;--gold-d:#9c7210;--gold-g:linear-gradient(135deg,#a77b14 0%,#f6d77a 45%,#d4a72c 60%,#8a640f 100%);--red:#e8192c;--navy:#1d2f8f;--bg:#0a0a0a}
-body{background:radial-gradient(120% 60% at 50% 0%,#2a2108 0%,var(--bg) 55%) fixed,var(--bg);color:#fff;padding-bottom:84px}
-h2{font-family:'Poppins',sans-serif}
+/* ===== MAX STYLE home page: black / white / gold app look =====
+   Loaded after shop.css and the inline styles in index.html, so it wins over both. */
+:root{--gold:#c9a24a;--gold-l:#ecd391;--gold-g:linear-gradient(135deg,#9a7420 0%,#e8cd85 48%,#c9a24a 62%,#8c6a1c 100%);--red:#e8192c;--bg:#0a0a0a}
 
-/* header: white on the logo side fading to black on the icon side */
-header{background:linear-gradient(90deg,#fff 0%,#fff 52%,#1a1a1a 80%,#000 100%);border-bottom:1px solid var(--gold)}
-.logo b{font-family:'Poppins',sans-serif;font-size:26px;font-weight:700;color:#111;letter-spacing:.5px}
+body{background:radial-gradient(120% 50% at 50% 0%,#2a2108 0%,var(--bg) 55%) fixed,var(--bg);padding-bottom:72px}
+
+/* ---------- header: white on the logo side fading to black; cart lives only in the bottom nav ---------- */
+header{background:linear-gradient(90deg,#fff 0%,#fff 46%,#d6d6d6 60%,#161616 80%,#000 100%);border-bottom:1px solid rgba(201,162,74,.6);padding:2px 10px;gap:4px;grid-template-columns:44px 1fr auto}
+.logo{justify-content:flex-start;height:40px;padding-left:4px}
+.logo b{font-family:'Poppins',sans-serif;font-size:23px;font-weight:700;color:#111;letter-spacing:.5px}
 .logo b span{background:var(--gold-g);-webkit-background-clip:text;background-clip:text;color:transparent}
-#menuBtn svg{stroke:#111}
-.hr .ib svg{stroke:#fff}
-#langBtn{background:transparent!important;color:var(--gold-l);border-color:var(--gold)!important}
+#cartBtn{display:none!important}   /* stays in the page so the existing cart code works; the bottom-nav Cart opens it */
+.ib{width:36px;height:36px}
+#menuBtn svg{stroke:#111;width:24px;height:24px}
+.hr .ib svg{stroke:#fff;width:22px;height:22px}
+#langBtn{background:transparent!important;color:var(--gold-l);border:1px solid var(--gold)!important;padding:2px 8px!important;font-size:12px!important}
 .badge{background:var(--gold-g);color:#111;box-shadow:0 0 0 2px #000}
 .sbar{background:#111;border-color:#2a2a2a}
 .sbar input{background:#1b1b1b;color:#fff;border-color:#3a3020}
 
-/* banner */
-.banner{margin:10px 10px 0;width:auto;border-radius:16px;border:1px solid rgba(246,215,122,.55);box-shadow:0 0 18px rgba(212,167,44,.35)}
-.banner .bn-dots i{background:rgba(255,255,255,.5)}
-.banner .bn-dots i.on{background:#fff}
+/* ---------- hero banner: full width, about 3:1 ---------- */
+.banner{display:block;margin:0;padding:0;border:0;border-radius:0;background:#000}
+.banner .bn-slide img{aspect-ratio:3/1;object-fit:cover}
+.banner .bn-dots{bottom:6px}
 
-/* trust: four white cards with a gold rim */
-.trust{background:none;border:0;box-shadow:none;margin:10px 10px 0;padding:0;gap:6px}
-.trust div{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:8px 2px 7px;font-size:11px;color:#111;box-shadow:0 0 10px rgba(212,167,44,.35)}
-.trust svg{--c1:#3550d6;--c2:var(--navy);width:16px;height:16px;padding:6px}
-.trust div:nth-child(n){--c1:#3550d6;--c2:var(--navy)}
+/* the 10% strip and the offer belt are not part of this layout (the offers are the first row of the product grid) */
+.promo2,#flashBox{display:none!important}
 
-/* 10% strip: gold pill */
-.promo2{position:relative;margin:8px 10px 0;padding:9px 12px 9px 36px;background:var(--gold-g);border:0;border-radius:999px;color:#111;font-size:14px;font-weight:700;box-shadow:0 2px 10px rgba(212,167,44,.4)}
-.promo2::before{content:"";position:absolute;left:14px;top:50%;width:14px;height:14px;transform:translateY(-50%) rotate(45deg);background:#111;border-radius:2px 2px 2px 8px}
+/* ---------- categories: one swipeable row of cards ---------- */
+.catbox{padding:8px 0 2px}
+.circs{display:flex;justify-content:flex-start;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:4px 10px 10px;margin:0;max-width:none;
+  scroll-snap-type:x proximity;scroll-padding:0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.circs::-webkit-scrollbar{display:none}
+.circs button{flex:0 0 76px;scroll-snap-align:start;background:#fff;border:1px solid var(--gold-l);border-radius:14px;padding:6px 2px 5px;gap:3px;
+  box-shadow:0 0 10px rgba(236,200,100,.5)}
+.circs button[hidden],.circs .fs{display:none}
+.circs .cp{width:100%;height:auto;aspect-ratio:1/.82;border:0;border-radius:9px;background:#f4f1e8 center/cover no-repeat}
+.circs .cp.noimg{display:grid;place-items:center;background:linear-gradient(160deg,#fff8e1,#f1e2b0)}
+.circs .cp.noimg::after{content:attr(data-ic);font-size:26px;line-height:1}
+.circs button span{font-family:inherit;font-size:11.5px;font-weight:600;color:#111;line-height:1.2}
 
-/* section headers + View All pills */
-.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px}
-.sh h2{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:700;color:#111}
-.sh h2 svg{width:22px;height:22px;fill:#111;stroke:none}
-.va{flex:none;border:0;border-radius:999px;padding:6px 26px 6px 14px;font-size:13px;font-weight:700;color:#111;background:var(--gold-g);position:relative;box-shadow:0 2px 8px rgba(212,167,44,.4)}
-.va::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
-.va.red{background:linear-gradient(135deg,#ff3b3b,#c8101f);color:#fff;box-shadow:0 2px 10px rgba(232,25,44,.45)}
-.va:active{transform:scale(.95)}
-
-/* categories: 5 x 2 grid of white cards inside a gold framed panel */
-.catbox{margin:10px 10px 0;padding:10px 8px 8px;border-radius:16px;background:linear-gradient(180deg,#fdfbf4,#efe8d6);border:2px solid var(--gold);box-shadow:0 0 16px rgba(212,167,44,.4)}
-.circs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0!important;max-width:none!important}
-.circs .fs{display:none!important}
-.circs button{background:#fff;border-radius:10px;padding:5px 3px 6px;gap:3px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.circs .cp{width:100%!important;height:auto!important;aspect-ratio:1/1;border:0;border-radius:8px;background-color:#f4f1e8;background-size:contain}
-.circs button span{font-size:9.5px;font-weight:700;line-height:1.15;white-space:normal;text-transform:uppercase;color:#111;min-height:2.3em;display:flex;align-items:center}
-
-/* light panels for flash deals and new items */
-#flashBox,#flashBox2,#newBox{margin:12px 10px 0;padding:12px 8px 10px;border-radius:16px;background:linear-gradient(180deg,#fff,#eeeeee)}
-.fdh{padding:0 2px 8px}
-.fdh h2{color:var(--red)}
-.fdh h2 svg{fill:var(--red)}
-.fdw{padding-bottom:4px;margin:0 -8px}
-.fdt{padding-left:8px}
-.fdi{flex:0 0 140px;width:140px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14)}
-.fdp{border-radius:0;box-shadow:none}
-.fdp b{top:8px;left:8px;border-radius:999px;padding:3px 9px;font-size:11.5px}
-.fdn{font-size:14px;color:#111;margin:6px 8px 0}
-.fdr{font-size:15px;color:var(--red);padding:0 8px 8px}
-
-/* new items: 2-column cards with a NEW tab and a heart */
-.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ni{position:relative;background:#fff;border-radius:12px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;color:#111}
-.ni .ip{aspect-ratio:1/1;background:#f4f1e8;display:grid;place-items:center;font-size:36px;font-weight:700;color:var(--gold)}
-.ni .ip img{width:100%;height:100%;object-fit:cover}
-.ni .tag{position:absolute;top:0;left:0;z-index:2;background:#111;color:var(--gold-l);font-size:12px;font-weight:700;padding:4px 12px 4px 8px;border-radius:0 0 14px 0}
-.ni .heart{top:6px;right:6px;width:32px;height:32px}
-.ni .heart svg{stroke:#111}
-.ni .heart.on svg{stroke:var(--red);fill:var(--red)}
-.ni .nn{font-size:14px;padding:7px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ni .nr{font-size:15px;font-weight:700;color:var(--red);padding:0 8px 8px}
-.ni .nr s{font-size:12px;font-weight:400;color:#999;margin-left:4px}
-
-/* product list below */
-#shop{scroll-margin-top:70px}
-.chips{margin-top:14px}
+/* ---------- product grid: offers in a row of 3, everything else 2 per row ---------- */
+#shop{height:0}
+#chips{display:none}
+body.filtered #chips{display:flex;padding-top:10px}
 .chips button{background:#161616;color:#eee;border-color:#3a3020}
 .chips button.on{background:var(--gold-g);color:#111;border-color:transparent}
-.pgrid .card{border:0;border-radius:12px;overflow:hidden;color:#111}
-.pgrid .add{background:var(--gold-g);color:#111;font-weight:700;border-radius:999px}
-.empty{color:#bbb}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:8px 10px 6px}
+.pgrid .card{grid-column:span 3;border:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4);color:#111}
+.pgrid.home3 .card.c3{grid-column:span 2}
+.ph{aspect-ratio:1/1.05}
+.pgrid.home3 .card.c3 .ph{aspect-ratio:1/1.2}
+.info{padding:8px 10px 10px;gap:2px}
+.info h3{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:17px;color:var(--red)}
+.oldp{margin:0;font-size:12px;font-weight:400;color:#8a8a8a}
+.pgrid.home3 .card.c3 .info{padding:6px 8px 8px}
+.pgrid.home3 .card.c3 .info h3{font-size:14px}
+.pgrid.home3 .card.c3 .price{font-size:15px}
+.pgrid.home3 .card.c3 .oldp{font-size:11px}
+.add{display:none}                         /* the whole card opens the product, where Add to cart lives */
+.heart{top:8px;right:8px;width:32px;height:32px}
+.heart svg{stroke:#111}
+.heart.on svg{stroke:var(--red);fill:var(--red)}
+.pgrid .empty{grid-column:1/-1;color:#bbb}
+
+/* badges: OFFER = red, NEW = blue, both rounded */
+.new,.off{position:absolute;top:8px;left:8px;z-index:2;writing-mode:horizontal-tb;transform:none;letter-spacing:.3px;font-size:13px;font-weight:700;color:#fff;padding:5px 14px;border-radius:999px}
+.new{background:linear-gradient(135deg,#3a74ff,#1237c9);box-shadow:0 2px 6px rgba(20,50,200,.45)}
+.off{background:linear-gradient(135deg,#ff3b3b,#c8101f);box-shadow:0 2px 6px rgba(200,16,31,.45)}
+.off~.new{top:38px}
+.pgrid.home3 .card.c3 .new,.pgrid.home3 .card.c3 .off{padding:4px 10px;font-size:12px}
+.pgrid.home3 .card.c3 .off~.new{top:34px}
+
 footer{background:#000;color:#aaa;border-top:1px solid #3a3020}
 footer b{color:var(--gold-l)}
 
-/* bottom nav: black bar, gold dividers, gold pill on the active button */
-.bn{height:66px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;background:#000;border-top:1px solid var(--gold);display:flex;gap:0;box-sizing:content-box}
-.bn button{flex:1;height:54px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;border-radius:999px}
-.bn button+button{border-left:1px solid rgba(212,167,44,.6);border-radius:0}
-.bn button.on{background:var(--gold-g);color:#111;border-radius:999px;border-left:0;box-shadow:0 0 12px rgba(212,167,44,.5)}
+/* ---------- bottom nav: fixed black bar, thin gold separators, gold pill on the active item ---------- */
+.bn{height:42px!important;padding:3px 6px calc(3px + env(safe-area-inset-bottom,0px))!important;background:#000;border-top:1px solid var(--gold);display:flex;gap:0;box-sizing:content-box}
+.bn button{flex:1;height:42px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;border-radius:999px}
+.bn button+button{border-left:1px solid rgba(201,162,74,.6);border-radius:0}
+.bn button.on{background:var(--gold-g);color:#111;border-radius:999px;border-left:0;box-shadow:0 0 12px rgba(201,162,74,.5)}
 .bn button.on+button{border-left:0}
-.bn svg{width:24px!important;height:24px!important;stroke:currentColor}
-.bn em{font-style:normal;font-size:12.5px;font-weight:700}
-.bn .badge{top:2px;right:calc(50% - 22px)}
-.fab{bottom:92px}
-
-@media(min-width:900px){
-  .bn{width:480px}
-  .circs{max-width:none!important}
-  .ngrid{grid-template-columns:repeat(4,1fr)}
-}
-
-/* category card with no photo yet: show an icon */
-.circs .cp.noimg{display:grid;place-items:center;background:linear-gradient(160deg,#fff8e1,#f1e2b0)}
-.circs .cp.noimg::after{content:attr(data-ic);font-size:min(9vw,40px);line-height:1}
-
-/* ===== compact: trust strip as one thin row ===== */
-.trust{margin:8px 10px 0;gap:4px}
-.trust div{display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;border-width:1.5px;border-radius:999px;font-size:9.5px;line-height:1;box-shadow:none}
-.trust svg{display:inline-block;margin:0;width:9px;height:9px;padding:3px;flex:none}
-.promo2{margin-top:6px;padding:6px 12px 6px 32px;font-size:13px}
-.promo2::before{left:12px;width:11px;height:11px}
-
-/* ===== compact: shorter category cards ===== */
-.catbox{padding:8px 6px 6px}
-.catbox .sh{padding-bottom:6px}
-.catbox .sh h2{font-size:16px}
-.catbox .sh h2 svg{width:18px;height:18px}
-.catbox .va{padding:4px 22px 4px 12px;font-size:12px}
-.circs{gap:4px}
-.circs button{padding:3px 2px 3px;gap:1px;border-radius:8px}
-.circs .cp{aspect-ratio:4/3;border-radius:6px}
-.circs .cp.noimg::after{font-size:min(6vw,26px)}
-.circs button span{font-size:8.5px;min-height:2.2em;line-height:1.1}
-
-/* ===== mockup scale: tighter header, flat full-width banner, small cards, slim nav ===== */
-:root{--bn-ratio:3/1}
-body{padding-bottom:62px}
-header{padding:2px 10px;gap:4px;grid-template-columns:44px 1fr auto}
-.logo{height:40px}
-.logo b{font-size:23px}
-.ib{width:36px;height:36px}
-.hr .ib svg,#menuBtn svg{width:22px;height:22px}
-#langBtn{padding:2px 8px!important;font-size:12px!important}
-
-.banner{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#000}
-.banner .bn-slide img{aspect-ratio:var(--bn-ratio)!important;object-fit:cover}
-.banner .bn-dots{bottom:5px}
-.banner .bn-dots i{width:6px;height:6px}
-
-.trust{margin:6px 6px 0;gap:4px}
-.trust div{flex-direction:column;gap:1px;padding:4px 2px 3px;border-width:1.5px;border-radius:10px;font-size:8.5px;line-height:1.1;font-weight:600}
-.trust svg{width:10px;height:10px;padding:3px;margin:0}
-.promo2{margin:5px 6px 0;padding:3px 10px 3px 30px;font-size:12.5px}
-.promo2::before{left:11px;width:10px;height:10px}
-
-.catbox{margin:6px 6px 0;padding:4px 4px 4px;border-width:1.5px;border-radius:12px}
-.catbox .sh{padding:0 2px 4px}
-.catbox .sh h2{font-size:15px}
-.catbox .sh h2 svg{width:16px;height:16px}
-.catbox .va{padding:3px 20px 3px 10px;font-size:11.5px}
-.catbox .va::after{right:9px;width:5px;height:5px}
-.circs{gap:3px}
-.circs button{padding:2px 2px 2px;border-radius:7px}
-.circs .cp{aspect-ratio:15/8;border-radius:5px;background-size:contain}
-.circs .cp.noimg::after{font-size:min(5vw,22px)}
-.circs button span{font-size:8px;min-height:2em;line-height:1.1}
-
-#flashBox,#flashBox2,#newBox{margin:8px 6px 0;padding:6px 6px 8px;border-radius:12px}
-.sh{padding:0 2px 6px}
-.sh h2{font-size:16px}
-.sh h2 svg{width:18px;height:18px}
-.va{padding:4px 22px 4px 12px;font-size:12px}
-.fdw{margin:0 -6px}
-.fdt{padding-left:6px;gap:6px}
-.fdi{flex:0 0 clamp(104px,calc((100vw - 36px)/3),150px);width:clamp(104px,calc((100vw - 36px)/3),150px)}
-.fdp{height:auto!important;aspect-ratio:1/.92}
-.fdp b{top:6px;left:6px;padding:2px 7px;font-size:10.5px}
-.fdn{font-size:12.5px;margin:4px 6px 0}
-.fdr{font-size:13px;padding:0 6px 6px}
-.ngrid{gap:6px}
-.ni .nn{font-size:12.5px;padding:5px 6px 0}
-.ni .nr{font-size:13px;padding:0 6px 6px}
-.ni .tag{font-size:10.5px;padding:3px 9px 3px 6px}
-.ni .heart{width:28px;height:28px}
-
-.bn{height:42px!important;padding:3px 6px calc(3px + env(safe-area-inset-bottom,0px))!important}
-.bn button{height:42px!important;gap:0}
-.bn svg{width:21px!important;height:21px!important}
-.bn em{font-size:11.5px}
-.bn .badge{right:calc(50% - 20px)}
+.bn svg{width:21px!important;height:21px!important;stroke:currentColor}
+.bn em{font-style:normal;font-size:11.5px;font-weight:700}
+.bn .badge{top:2px;right:calc(50% - 20px)}
 .fab{bottom:64px;width:46px;height:46px}
-
-/* ===== final pass: premium, calmer gold; cart only in the bottom nav ===== */
-:root{--gold:#c9a24a;--gold-l:#ecd391;--gold-g:linear-gradient(135deg,#9a7420 0%,#e8cd85 48%,#c9a24a 62%,#8c6a1c 100%)}
-#cartBtn{display:none!important}   /* kept in the DOM so existing cart code still works; the bottom-nav Cart opens it */
-body{padding-bottom:84px}
-
-/* banner: inset, rounded, no frame */
-.banner{margin:6px 6px 0!important;border-radius:14px!important;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.45)!important}
-
-/* thinner gold lines */
-.trust div{border-width:1px;box-shadow:0 1px 6px rgba(201,162,74,.25)}
-.promo2{box-shadow:0 1px 8px rgba(201,162,74,.3)}
-.catbox{border-width:1px;box-shadow:0 2px 12px rgba(201,162,74,.25)}
-.va{box-shadow:0 1px 5px rgba(201,162,74,.35)}
-
-/* categories: larger images, readable names */
-.circs{gap:5px}
-.circs button{padding:3px 3px 4px;border-radius:9px;box-shadow:0 1px 5px rgba(0,0,0,.14)}
-.circs .cp{aspect-ratio:1/.85;border-radius:6px}
-.circs .cp.noimg::after{font-size:min(8vw,32px)}
-.circs button span{font-size:9.5px;min-height:2.2em;line-height:1.15;letter-spacing:.1px}
-
-/* flash deals: three equal, tall cards; full name and prices */
-.fdt{align-items:stretch}
-.fdi{display:flex;flex-direction:column}
-.fdp{aspect-ratio:1/1.2;flex:none}
-.fdn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em;line-height:1.2;font-size:12.5px;margin:5px 6px 0}
-.fdr{padding:2px 6px 8px;font-size:13px;line-height:1.25;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px}
-.fdr s{margin:0;font-size:11px}
-
-/* new items: two large cards per row */
-.ni{border:1px solid rgba(201,162,74,.55);border-radius:12px}
-.ni .ip{aspect-ratio:1/1.15}
-.ni .nn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.4em;line-height:1.2;font-size:13px}
-.ni .nr{font-size:14px}
-.ngrid{gap:8px}
-
-/* ===== top banner hidden; scrolling ticker (moves left to right) in its place; feature row removed ===== */
-.banner{display:none!important}
-.ticker{margin:6px 6px 0;overflow:hidden;border-radius:999px;background:#000;border:1px solid rgba(201,162,74,.6);box-shadow:0 1px 8px rgba(201,162,74,.25)}
-.tk-track{display:flex;width:max-content;white-space:nowrap;padding:6px 0;animation:tkrun 22s linear infinite}
-.tk-track span{color:var(--gold-l);font-size:13px;font-weight:600;padding:0 10px}
-.tk-track i{font-style:normal;color:var(--gold);font-size:11px}
-@keyframes tkrun{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.tk-track{animation:none}}
-
-/* top belt with new-item cards */
-.ticker.prod{border-radius:12px;padding:5px 0}
-.ticker.prod .tk-track{padding:0;gap:6px;padding-left:6px}
-.tk-card{flex:none;display:flex;align-items:center;gap:7px;width:158px;padding:4px 8px 4px 4px;background:#fff;border-radius:10px;border:1px solid rgba(201,162,74,.6);cursor:pointer;color:#111}
-.tk-img{position:relative;flex:none;width:50px;height:50px;border-radius:7px;overflow:hidden;background:#f4f1e8;display:grid;place-items:center;font-weight:700;color:var(--gold)}
-.tk-img img{width:100%;height:100%;object-fit:cover;display:block}
-.tk-img b{position:absolute;top:0;left:0;background:#111;color:var(--gold-l);font-size:8px;line-height:1;padding:2px 4px;border-radius:0 0 6px 0}
-.tk-info{min-width:0}
-.tk-n{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tk-p{font-size:12.5px;font-weight:700;color:#e8192c;white-space:nowrap}
-.tk-p s{font-size:10px;font-weight:400;color:#999;margin-left:4px}
-
-/* 10% offer strip: small (only shown to visitors who are not signed in) */
-.promo2{margin:4px 6px 0!important;padding:2px 10px 2px 24px!important;font-size:11px!important;line-height:1.35;font-weight:600}
-.promo2::before{left:9px!important;width:8px!important;height:8px!important}
-
-/* 8 categories: 4 per row, 2 rows, shorter cards */
-.circs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.circs button{padding:2px 3px 3px}
-.circs .cp{aspect-ratio:2.3/1}
-.circs .cp.noimg::after{font-size:min(5.5vw,22px)}
-.circs button span{font-size:9px;min-height:2.1em;line-height:1.1}
-.catbox{padding:3px 4px 4px}
-.catbox .sh{padding-bottom:3px}
 
 /* never let anything make the page wider than the screen */
 html,body{max-width:100%;overflow-x:hidden}
 html{overflow-x:clip}
-.ticker{max-width:100%;contain:paint}
-#flashBox,#flashBox2,#newBox,.catbox,.promo2{max-width:calc(100vw - 12px);min-width:0;box-sizing:border-box}
 
-/* the two Flash Deals belts run in opposite directions: top left to right, lower right to left */
-#flashBox .fdt{animation-direction:reverse}
-#flashBox2 .fdt{animation-direction:normal}
-
-/* Flash Deals belts: fewer lines/edges around them */
-#flashBox,#flashBox2{background:#fff;box-shadow:none;border:0;padding:5px 0 4px}
-#flashBox .sh,#flashBox2 .sh{padding:0 8px 5px}
-#flashBox .fdw,#flashBox2 .fdw{margin:0;padding-bottom:2px}
-#flashBox .fdt,#flashBox2 .fdt{padding-left:0;gap:4px}
-#flashBox .fdi,#flashBox2 .fdi{box-shadow:none;border-radius:10px}
-#flashBox .fdp,#flashBox2 .fdp{border-radius:10px}
+@media(min-width:760px){
+  .pgrid{grid-template-columns:repeat(4,1fr)}
+  .pgrid .card,.pgrid.home3 .card.c3{grid-column:auto}
+  .circs{justify-content:center}
+}
+@media(min-width:900px){.bn{width:480px}}
