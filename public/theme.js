@@ -15,9 +15,28 @@
     }).join("");
   }
   // run after the products load (shop3.js calls renderFlash then) and after every wishlist change
-  if(typeof renderFlash==="function"){const rf=renderFlash;renderFlash=function(){rf();renderNew();};}
+  if(typeof renderFlash==="function"){const rf=renderFlash;renderFlash=function(){rf();renderNew();renderTicker();};}
   if(typeof toggleWish==="function"){const tw=toggleWish;toggleWish=function(id){tw(id);renderNew();};}
   renderNew();
+
+  // running belt at the top: the newest products as small cards, moving left to right
+  function renderTicker(){
+    const t=document.querySelector(".ticker"),tr=t&&t.querySelector(".tk-track");
+    if(!tr||typeof PRODUCTS==="undefined")return;
+    let list=PRODUCTS.slice().sort((a,b)=>b.id-a.id).slice(0,10);
+    if(!list.length)return;                       // no products yet: keep the text belt
+    let base=list.slice();while(base.length<8)base=base.concat(list);
+    const one=p=>{
+      const o=Number(p.old_price)||0;
+      return '<div class="tk-card" onclick="openDetail('+p.id+')"><div class="tk-img">'
+        +(p.image?'<img src="'+p.image+'" alt="" loading="lazy">':esc(p.name.charAt(0)))+'<b>NEW</b></div>'
+        +'<div class="tk-info"><div class="tk-n">'+esc(p.name)+'</div><div class="tk-p">Rs. '+fmt(p.price)+(o>p.price?'<s>'+fmt(o)+'</s>':'')+'</div></div></div>';
+    };
+    const html=base.map(one).join("");
+    tr.innerHTML=html+html;                       // doubled so the loop has no gap
+    tr.style.animationDuration=Math.max(18,base.length*3.5)+"s";
+    t.classList.add("prod");
+  }
 
   // Category cards with no photo yet: New Arrivals takes the newest product photo, the rest show an icon
   const ICON={dresses:"👗",phone:"📱",toys:"🧸",electric:"💡",umbrella:"☂️",bags:"👜",school:"📚",new:"✨",men:"👔",women:"👚"};
@@ -51,4 +70,14 @@
   // gold pill follows the last tapped nav button
   const nav=document.querySelectorAll(".bn button");
   nav.forEach(b=>b.addEventListener("click",()=>{nav.forEach(x=>x.classList.toggle("on",x===b));}));
+})();
+
+// 10% offer strip: only for visitors who are not signed in (index.html hides it on load; this also covers signing in without a reload)
+(function(){
+  const p=document.getElementById("promo2");if(!p)return;
+  const check=()=>{let t="";try{t=localStorage.getItem("maxstyle_token")||"";}catch(e){}p.style.display=t?"none":"";};
+  check();
+  window.addEventListener("focus",check);
+  window.addEventListener("storage",check);
+  document.addEventListener("visibilitychange",check);
 })();
