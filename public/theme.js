@@ -65,22 +65,32 @@
     document.body.classList.toggle("filtered",!home);
     g.classList.remove("home3");
     const byId=new Map(PRODUCTS.map(p=>[p.id,p]));
-    const offers=[];
+    // % off from the old price and the real price ("30% OFF"); "OFFER" when no old price was set
+    const pctOf=p=>{const o=Number(p.old_price)||0,n=Number(p.price)||0;return o>n&&n>=0?Math.round((o-n)*100/o):0;};
+    const offers=[],belt=[];
     g.querySelectorAll(".card").forEach(c=>{
       c.classList.remove("c3");
-      const p=byId.get(pid(c));if(!p||!isOffer(p))return;
-      if(!c.querySelector(".off")){const s=document.createElement("span");s.className="off";s.textContent="OFFER";c.insertBefore(s,c.firstChild);}
-      offers.push(c);
+      const p=byId.get(pid(c));if(!p)return;
+      if(isOffer(p)){
+        let s=c.querySelector(".off");
+        if(!s){s=document.createElement("span");s.className="off";c.insertBefore(s,c.firstChild);}
+        s.textContent=pctOf(p)>0?pctOf(p)+"% OFF":"OFFER";
+        offers.push(c);
+      }
+      if(Number(p.feat_order)>0)belt.push([Number(p.feat_order),c]);
     });
-    // home view: the offers run across the screen on their own (any number of offers; the row is repeated so it loops without a gap)
-    if(home&&offers.length>=1){
-      const first=offers.slice(0,12);
+    // home view: the running belt = the products that got a "Belt position" (1-15) in the admin, in that order.
+    // No product has a position yet: the offers run instead. The row is repeated so it loops without a gap.
+    const chosen=belt.length?belt.sort((a,b)=>a[0]-b[0]).slice(0,15).map(e=>e[1]):offers.slice(0,15);
+    if(home&&chosen.length>=1){
+      const first=chosen;
       const row=document.createElement("div");row.className="offrow";
       const track=document.createElement("div");track.className="offtrack";
       const half=[];
-      first.forEach(c=>{c.classList.add("c3");track.appendChild(c);half.push(c);});
+      // no NEW label on the belt
+      first.forEach(c=>{c.querySelectorAll(".new").forEach(n=>n.remove());c.classList.add("c3");track.appendChild(c);half.push(c);});
       const dup=c=>{const d=c.cloneNode(true);d.classList.add("dup");d.setAttribute("aria-hidden","true");return d;};
-      // with only 1-2 offers, repeat them until one set is at least 3 cards wide
+      // with only 1-2 products, repeat them until one set is at least 3 cards wide
       for(let k=0;half.length<3;k++){const d=dup(first[k%first.length]);track.appendChild(d);half.push(d);}
       half.slice().forEach(c=>track.appendChild(dup(c)));
       track.style.setProperty("--off-dur",(half.length*4)+"s");
