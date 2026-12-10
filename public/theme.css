@@ -191,3 +191,32 @@ main{overflow:visible}   /* an overflow value on an ancestor can stop "sticky" f
   top:0;
   z-index:35;
 }
+
+
+/* =====================================================================
+   v4: shorter category boxes (photo fitted, never cut) | whole photos everywhere | scroll-to-top arrow | footer icons
+   ===================================================================== */
+/* category boxes: about 20% lower, same width for every box (2 boxes or 6 boxes), photo shown whole */
+.circs{justify-content:center}
+.circs button{flex:0 0 calc((100% - 12px - 20px)/6);max-width:96px;padding:2px 1px 2px;gap:1px}
+.circs .cp{aspect-ratio:1/.46;background-size:contain;background-position:center;background-repeat:no-repeat;background-color:#f4f1e8}
+.circs .cp.noimg::after{font-size:16px}
+.circs button span{line-height:1.1}
+
+/* photos are shown whole (nothing is cut); product photos are 3:4 like the admin's photo size */
+.ph{aspect-ratio:3/4}
+.pgrid.home3 .card.c3 .ph{aspect-ratio:3/4}
+.ph img{object-fit:contain}
+.banner .bn-slide img{aspect-ratio:12/5;object-fit:contain;background:#000}
+
+/* scroll-to-top arrow (bottom right, where the green WhatsApp button used to be) */
+.totop{position:fixed;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold-l);
+  background:var(--gold-g);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility 0s linear .2s;-webkit-tap-highlight-color:transparent}
+.totop.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,visibility 0s}
+.totop svg{width:22px;height:22px;fill:none;stroke:#111;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.totop:active{transform:scale(.92)}
+
+/* "Follow us" icons: visible on the black footer */
+footer .follow{color:#aaa}
+footer .follow a{color:var(--gold-l)}
