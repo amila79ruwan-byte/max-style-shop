@@ -5,9 +5,22 @@ const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: 
 const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
 const normList = v => (Array.isArray(v) ? v : String(v || "").split(",")).map(s => String(s).trim()).filter(Boolean).join(",");
 const CATS = ["women", "men", "kids", "bedsheets", "towels", "pillows", "phone", "toys", "electric", "umbrella", "bags", "school"];
+// NEW label: products.is_new = 1 means "show the NEW label and list it in New Arrivals" (ticked in the admin).
+// The column is added automatically the first time; the 12 newest products start ticked, as they were before.
+async function ensureNew(env) {
+  try { await env.DB.prepare("SELECT is_new FROM products LIMIT 1").first(); return true; }
+  catch (e) {
+    try {
+      await env.DB.prepare("ALTER TABLE products ADD COLUMN is_new INTEGER DEFAULT 0").run();
+      await env.DB.prepare("UPDATE products SET is_new=1 WHERE id IN (SELECT id FROM products ORDER BY id DESC LIMIT 12)").run();
+      return true;
+    } catch (e2) { return false; }
+  }
+}
 export async function onRequestGet({ env }) {
-  await expireUnpaid(env);   // unpaid bank / online orders past the deadline are cancelled and their stock freed
-  const cols = "id,name,price,cat,sizes,colors,description,size_chart,stock,feat_order,(image IS NOT NULL AND image<>'') AS has_image,updated";
+  await expireUnpaid(env);
+  const hasNew = await ensureNew(env);   // unpaid bank / online orders past the deadline are cancelled and their stock freed
+  const cols = "id,name,price,cat,sizes,colors,description,size_chart,stock,feat_order,(image IS NOT NULL AND image<>'') AS has_image,updated" + (hasNew ? ",is_new" : "");
   let results;
   try {
     ({ results } = await env.DB.prepare("SELECT " + cols + ",offer,old_price FROM products ORDER BY id DESC").all());
@@ -69,6 +82,10 @@ export async function onRequestPost({ request, env }) {
   }
   // The same number can only belong to one product: remove it from any other product.
   if (feat > 0) await env.DB.prepare("UPDATE products SET feat_order=0 WHERE feat_order=? AND id<>?").bind(feat, id).run();
+  // NEW label (ticked in the admin): 1 = shown with the NEW label and in New Arrivals.
+  if (b.is_new !== undefined && await ensureNew(env)) {
+    await env.DB.prepare("UPDATE products SET is_new=? WHERE id=?").bind(b.is_new ? 1 : 0, id).run();
+  }
   if (b.image) await env.DB.prepare("UPDATE products SET image=? WHERE id=?").bind(b.image, id).run();
   // Old price (before the offer, shown crossed out). Only kept when it is higher than the real price; otherwise 0.
   // The real price in the "price" column is what customers pay: this number is for display only.
