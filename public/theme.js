@@ -72,14 +72,18 @@
       if(!c.querySelector(".off")){const s=document.createElement("span");s.className="off";s.textContent="OFFER";c.insertBefore(s,c.firstChild);}
       offers.push(c);
     });
-    // home view: the offers run across the screen on their own (the row is shown twice so it loops without a gap)
-    if(home&&offers.length>=3){
+    // home view: the offers run across the screen on their own (any number of offers; the row is repeated so it loops without a gap)
+    if(home&&offers.length>=1){
       const first=offers.slice(0,12);
       const row=document.createElement("div");row.className="offrow";
       const track=document.createElement("div");track.className="offtrack";
-      first.forEach(c=>{c.classList.add("c3");track.appendChild(c);});
-      first.forEach(c=>{const d=c.cloneNode(true);d.classList.add("dup");d.setAttribute("aria-hidden","true");track.appendChild(d);});
-      track.style.setProperty("--off-dur",(first.length*4)+"s");
+      const half=[];
+      first.forEach(c=>{c.classList.add("c3");track.appendChild(c);half.push(c);});
+      const dup=c=>{const d=c.cloneNode(true);d.classList.add("dup");d.setAttribute("aria-hidden","true");return d;};
+      // with only 1-2 offers, repeat them until one set is at least 3 cards wide
+      for(let k=0;half.length<3;k++){const d=dup(first[k%first.length]);track.appendChild(d);half.push(d);}
+      half.slice().forEach(c=>track.appendChild(dup(c)));
+      track.style.setProperty("--off-dur",(half.length*4)+"s");
       row.appendChild(track);
       g.insertBefore(row,g.firstChild);
       g.classList.add("home3");
