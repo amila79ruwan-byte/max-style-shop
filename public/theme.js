@@ -9,6 +9,16 @@
   const nav=document.querySelectorAll(".bn button");
   nav.forEach(b=>b.addEventListener("click",()=>nav.forEach(x=>x.classList.toggle("on",x===b))));
 
+
+  // ===== Home button: scroll to the very top of the page =====
+  const homeBtn=$('.bn [data-go="top"]');
+  if(homeBtn)homeBtn.addEventListener("click",e=>{
+    e.stopImmediatePropagation();
+    nav.forEach(x=>x.classList.toggle("on",x===homeBtn));
+    if(typeof hideDrawers==="function")hideDrawers();
+    window.scrollTo({top:0,behavior:"smooth"});
+  },true);
+
   // ===== category row: a category without a photo gets an icon =====
   const ICON={dresses:"👗",bags:"👜",shoes:"👟",phone:"🎧",men:"👔",all:"🛍️"};
   function fillCats(){
@@ -42,8 +52,15 @@
   // ===== product grid: OFFER badge on discounted products; on the home view the first 3 offers form a row of 3 =====
   const pid=c=>{const m=/openDetail\((\d+)\)/.exec(c.getAttribute("onclick")||"");return m?+m[1]:0;};
   const isOffer=p=>!!Number(p.offer)||Number(p.old_price)>Number(p.price);
+  // put the offer cards back into the grid (used before the row is built again)
+  function unwrapOffers(g){
+    g.querySelectorAll(".offtrack .dup").forEach(n=>n.remove());
+    const row=g.querySelector(".offrow");
+    if(row){row.querySelectorAll(".card").forEach(c=>g.insertBefore(c,row));row.remove();}
+  }
   function decorate(){
     const g=$("#grid");if(!g||typeof PRODUCTS==="undefined")return;
+    unwrapOffers(g);
     const home=cat==="all"&&!term&&!onlyWish;
     document.body.classList.toggle("filtered",!home);
     g.classList.remove("home3");
@@ -55,10 +72,16 @@
       if(!c.querySelector(".off")){const s=document.createElement("span");s.className="off";s.textContent="OFFER";c.insertBefore(s,c.firstChild);}
       offers.push(c);
     });
+    // home view: the offers run across the screen on their own (the row is shown twice so it loops without a gap)
     if(home&&offers.length>=3){
-      const first=offers.slice(0,3);
-      first.slice().reverse().forEach(c=>g.insertBefore(c,g.firstChild));
-      first.forEach(c=>c.classList.add("c3"));
+      const first=offers.slice(0,12);
+      const row=document.createElement("div");row.className="offrow";
+      const track=document.createElement("div");track.className="offtrack";
+      first.forEach(c=>{c.classList.add("c3");track.appendChild(c);});
+      first.forEach(c=>{const d=c.cloneNode(true);d.classList.add("dup");d.setAttribute("aria-hidden","true");track.appendChild(d);});
+      track.style.setProperty("--off-dur",(first.length*4)+"s");
+      row.appendChild(track);
+      g.insertBefore(row,g.firstChild);
       g.classList.add("home3");
     }
   }
