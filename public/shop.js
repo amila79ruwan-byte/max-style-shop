@@ -6,7 +6,7 @@ const listOf=v=>String(v||"").split(",").map(s=>s.trim()).filter(Boolean);
 const pcode=id=>"MS-P"+String(id).padStart(4,"0");
 const DRESS_CATS=[["women","Women"],["men","Men"],["kids","Kids"],["bedsheets","Bed Sheets"],["towels","Towels"],["pillows","Pillows"]];
 const getTok=()=>{try{return localStorage.getItem("maxstyle_token")||"";}catch(e){return "";}};
-let newIds=new Set();   // the 12 newest products: they get the NEW label and make up "New Arrivals"
+let newIds=new Set();   // products ticked NEW in the admin: they get the NEW label and make up "New Arrivals"
 let PRODUCTS=[],status="loading",cart=loadCart(),wish=new Set(loadWish()),cat="all",term="",onlyWish=false;
 let detail=null,dSize="",dColor="",dQty=1,dChart=false,dPhoto=0;
 {const wa=$("#wa");if(wa)wa.href="https://wa.me/"+WHATSAPP;}
@@ -199,7 +199,8 @@ function renderGrid(){
   const g=$("#grid");
   if(status==="loading"){g.innerHTML='<p class="empty">Loading…</p>';return;}
   if(status==="error"){g.innerHTML='<p class="empty">Could not load products. Please refresh.</p>';return;}
-  newIds=new Set(PRODUCTS.slice().sort((a,b)=>b.id-a.id).slice(0,12).map(p=>p.id));
+  // NEW label + New Arrivals = the products ticked "NEW" in the admin (before that column exists: the 12 newest)
+  newIds=PRODUCTS.some(p=>p.is_new!==undefined)?new Set(PRODUCTS.filter(p=>Number(p.is_new)===1).map(p=>p.id)):new Set(PRODUCTS.slice().sort((a,b)=>b.id-a.id).slice(0,12).map(p=>p.id));
   // cat "new" = New Arrivals (the 12 newest), cat "offers" = products marked as an offer in the admin page
   const inCat=p=>cat==="all"||(cat==="new"?newIds.has(p.id):cat==="offers"?!!Number(p.offer):p.cat===cat);
   const list=PRODUCTS.filter(p=>(!onlyWish||wish.has(p.id))&&inCat(p)&&(p.name.toLowerCase().includes(term)||pcode(p.id).toLowerCase().includes(term)));
