@@ -419,9 +419,18 @@ M|96|70"></textarea>
     <div class="msg" id="bmsg"></div>
   </div>
   <div class="box">
-    <b>Category circle photos</b>
-    <div class="hint" style="margin:6px 0 4px">The round buttons under the banner (Dresses, Phone, School, Bags). Pick a photo for each one, it is made square automatically. With no photo it uses the first product photo of that category.</div>
+    <b>Category bar (home page)</b>
+    <div class="hint" style="margin:6px 0 4px">The 5 boxes under the banner, then "All" always at the end. For each category pick its place (1 to 5) or Hidden. Photo size: <b>400 x 184 px</b>. Any photo works: it is fitted automatically, nothing is cut off. With no photo, the first product photo of that category is used.</div>
+    <div class="msg" id="cbsum" style="margin:4px 0 6px;font-weight:600"></div>
     <div id="circs"></div>
+    <div class="msg" id="cbmsg"></div>
+  </div>
+  <div class="box">
+    <b>Social media links</b>
+    <div class="hint" style="margin:6px 0 4px">Shown as icons at the bottom of the side menu and at the bottom of the home page. Paste the page link (starts with https://). Tick "Show" to put the icon on the website; an icon with no link is not shown. WhatsApp: leave the link empty to use the shop WhatsApp number.</div>
+    <div id="soc"></div>
+    <button id="socSave">Save links</button>
+    <div class="msg" id="socmsg"></div>
   </div>
   <div class="box" id="blist"></div>
   </div>
@@ -1135,30 +1144,57 @@ $("#badd").onclick=async()=>{
 };
 
 
-// ---- Category circle photos (the round buttons on the home page) ----
-const CIRCS=[["dresses","Dresses"],["phone","Phone"],["school","School"],["bags","Bags"]];
-async function cropSquare(file){
-  const img=await createImageBitmap(file),s=Math.min(img.width,img.height),c=document.createElement("canvas");
-  c.width=c.height=Math.min(400,s);
-  c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,c.width,c.height);
-  return c.toDataURL("image/jpeg",.85);
+// ---- Category bar: place (1-5 / hidden) and photo of each main category ----
+const CIRCS=[["dresses","Dresses"],["phone","Phone Accessories"],["toys","Toys"],["electric","Electrical Items"],["umbrella","Umbrellas"],["bags","Bags"],["school","School Items & Books"],["new","New Arrivals"]];
+const BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+let CB={}, CIMG={};   // CB: category -> place (0 = hidden), CIMG: category -> photo address
+const cbName=k=>(CIRCS.find(c=>c[0]===k)||[k,k])[1];
+// the photo is fitted into 400 x 184 (the shape of the box on the home page); the whole photo is kept
+const cFit=file=>fitImage(file,400,184,.85);
+function drawCircs(){
+  const used=CIRCS.filter(([k])=>CB[k]>0).sort((a,b)=>CB[a[0]]-CB[b[0]]).map(([k])=>CB[k]+" "+cbName(k));
+  $("#cbsum").textContent="Home bar: "+(used.length?used.join("  ›  ")+"  ›  All":"All");
+  $("#circs").innerHTML=CIRCS.map(([k,n])=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee;margin-top:8px">
+      <img src="${CIMG[k]||BLANK}" alt="" style="width:92px;height:42px;border-radius:8px;object-fit:contain;background:#f4f1e8;border:2px solid #c9a24a;flex:none">
+      <div style="flex:1;min-width:0"><b style="display:block;margin-bottom:4px">${n}</b>
+      <select data-cpos="${k}" style="margin:0 0 6px"><option value="0">Hidden</option>${[1,2,3,4,5].map(i=>`<option value="${i}" ${CB[k]===i?"selected":""}>Place ${i}</option>`).join("")}</select>
+      <input type="file" accept="image/*" data-cup="${k}" style="margin:0">
+      ${CIMG[k]?`<button class="del" data-crm="${k}" style="margin-top:6px">Remove photo</button>`:""}<div class="msg" data-cm="${k}" style="margin:4px 0 0"></div></div></div>`).join("");
 }
 async function loadCircs(){
-  let m={},err="";
+  let err="";
+  CIMG={};CB={};
   try{
-    const r=await fetch("/api/circles");
-    if(r.ok)m=await r.json();else err="Circle photo API not found (status "+r.status+"). Upload functions/api/circles.js and circle-image.js to GitHub.";
-  }catch(e){err="Circle photo API is not working. Check functions/api/circles.js and circle-image.js are on GitHub.";}
-  $("#circs").innerHTML=(err?`<div class="msg">${err}</div>`:"")+CIRCS.map(([k,n])=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee;margin-top:8px">
-      <img src="${m[k]||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;background:#222;border:2px solid #c9a24a;flex:none">
-      <div style="flex:1;min-width:0"><b style="display:block;margin-bottom:4px">${n}</b><input type="file" accept="image/*" data-cup="${k}" style="margin:0">
-      ${m[k]?`<button class="del" data-crm="${k}" style="margin-top:6px">Remove photo</button>`:""}<div class="msg" data-cm="${k}" style="margin:4px 0 0"></div></div></div>`).join("");
+    const [ri,rc]=await Promise.all([fetch("/api/circles"),fetch("/api/catbar")]);
+    if(ri.ok)CIMG=await ri.json();else err="Category photo API not found (status "+ri.status+"). Upload functions/api/circles.js and circle-image.js to GitHub.";
+    if(rc.ok)CB=await rc.json();else err="Category bar API not found (status "+rc.status+"). Upload functions/api/catbar.js to GitHub.";
+  }catch(e){err="Category bar API is not working. Check functions/api/catbar.js and circles.js are on GitHub.";}
+  $("#cbmsg").style.color="#c62828";$("#cbmsg").textContent=err;
+  drawCircs();
 }
 $("#circs").addEventListener("change",async e=>{
+  // 1) place changed
+  if(e.target.dataset.cpos){
+    const k=e.target.dataset.cpos,n=Number(e.target.value),old=CB[k]||0,m=$("#cbmsg");
+    const other=n>0?Object.keys(CB).find(x=>x!==k&&CB[x]===n):null;
+    const before=Object.assign({},CB);
+    let note="";
+    if(other){CB[other]=old;note=old?cbName(other)+" moved to place "+old+".":cbName(other)+" is now Hidden.";}
+    CB[k]=n;
+    m.style.color="#111";m.textContent="Saving…";
+    let r;
+    try{r=await fetch("/api/catbar",{method:"POST",headers:hdr(),body:JSON.stringify({order:CB})});}catch(x){r=null;}
+    const d=r?await r.json().catch(()=>({})):{};
+    if(!r||!r.ok){CB=before;m.style.color="#c62828";m.textContent=(d&&d.error)||"Could not save";drawCircs();return;}
+    drawCircs();
+    $("#cbmsg").style.color="#1a7f37";$("#cbmsg").textContent="Saved ✓ "+note;
+    return;
+  }
+  // 2) photo chosen
   const k=e.target.dataset.cup,f=e.target.files[0];if(!k||!f)return;
   const msg=document.querySelector(`[data-cm="${k}"]`);msg.style.color="#111";msg.textContent="Uploading…";
   let r;
-  try{r=await fetch("/api/circles",{method:"POST",headers:hdr(),body:JSON.stringify({key:k,image:await cropSquare(f)})});}
+  try{r=await fetch("/api/circles",{method:"POST",headers:hdr(),body:JSON.stringify({key:k,image:await cFit(f)})});}
   catch(x){msg.style.color="#c62828";msg.textContent="Could not upload";return;}
   const d=await r.json().catch(()=>({}));
   if(!r.ok){msg.style.color="#c62828";msg.textContent=d.error||(r.status===404||r.status===405?"circles.js is not uploaded to functions/api yet":"Could not upload (status "+r.status+")");return;}
@@ -1169,6 +1205,26 @@ $("#circs").addEventListener("click",async e=>{
   await fetch("/api/circles?key="+k,{method:"DELETE",headers:hdr()});
   loadCircs();
 });
+
+// ---- Social media links (icons at the bottom of the side menu and of the home page) ----
+const SOC=[["facebook","Facebook","https://www.facebook.com/yourpage"],["instagram","Instagram","https://www.instagram.com/yourpage"],["tiktok","TikTok","https://www.tiktok.com/@yourpage"],["youtube","YouTube","https://www.youtube.com/@yourchannel"],["whatsapp","WhatsApp","Empty = shop WhatsApp number"]];
+async function loadSocial(){
+  let m={};
+  try{const r=await fetch("/api/sociallinks",{headers:hdr()});if(r.ok)m=await r.json();else{$("#socmsg").style.color="#c62828";$("#socmsg").textContent="Social links API not found (status "+r.status+"). Upload functions/api/sociallinks.js to GitHub.";}}catch(e){}
+  $("#soc").innerHTML=SOC.map(([k,n,ph])=>{const v=m[k]||{url:"",active:k==="whatsapp"?1:0};
+    return `<div style="padding:8px 0;border-top:1px solid #eee;margin-top:6px"><b style="display:block;margin-bottom:4px">${n}</b>
+      <input data-su="${k}" value="${esc(v.url)}" maxlength="300" placeholder="${esc(ph)}" inputmode="url" style="margin-bottom:6px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" data-sa="${k}" ${v.active?"checked":""} style="width:auto;margin:0"> Show on the website</label></div>`;}).join("");
+}
+$("#socSave").onclick=async()=>{
+  const msg=$("#socmsg"),links={};
+  SOC.forEach(([k])=>{links[k]={url:document.querySelector(`[data-su="${k}"]`).value,active:document.querySelector(`[data-sa="${k}"]`).checked};});
+  msg.style.color="#111";msg.textContent="Saving…";
+  let r;try{r=await fetch("/api/sociallinks",{method:"POST",headers:hdr(),body:JSON.stringify({links})});}catch(x){r=null;}
+  const d=r?await r.json().catch(()=>({})):{};
+  msg.style.color=r&&r.ok?"#1a7f37":"#c62828";
+  msg.textContent=r&&r.ok?"Saved ✓":((d&&d.error)||"Could not save");
+};
 
 // Screens: home -> (Products) categories -> products of one category. Also Orders / Stats / Banners.
 // The phone back button goes back one step (instead of leaving the page).
@@ -1186,7 +1242,7 @@ function showView(v,fromHistory){
   window.scrollTo(0,0);
   if(v==="cats"){editId=null;renderCats();}
   if(v==="stats")loadStats();
-  if(v==="banners"){loadBanners();loadCircs();}
+  if(v==="banners"){loadBanners();loadCircs();loadSocial();}
   if(fromHistory)return;
   if(v==="home"){ if(history.state&&history.state.av)history.back(); }
   else if(!(history.state&&history.state.av===v))history.pushState({av:v},"");
