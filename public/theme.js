@@ -15,9 +15,15 @@
     }).join("");
   }
   // run after the products load (shop3.js calls renderFlash then) and after every wishlist change
-  if(typeof renderFlash==="function"){const rf=renderFlash;renderFlash=function(){rf();renderNew();renderTicker();};}
+  if(typeof renderFlash==="function"){const rf=renderFlash;renderFlash=function(){rf();renderNew();renderTicker();cloneFlash();};}
   if(typeof toggleWish==="function"){const tw=toggleWish;toggleWish=function(id){tw(id);renderNew();};}
-  renderNew();
+  // the same Flash Deals belt a second time, in the lower spot (ids stripped so there are no duplicates)
+  function cloneFlash(){
+    const a=document.getElementById("flashBox"),b=document.getElementById("flashBox2");if(!a||!b)return;
+    b.className=a.className;b.hidden=a.hidden;
+    b.innerHTML=a.innerHTML.replace(/ id="[^"]*"/g,"");
+    b.querySelectorAll("[data-va]").forEach(x=>x.addEventListener("click",()=>setCat(x.dataset.va)));
+  }
 
   // running belt at the top: the newest products as small cards, moving left to right
   function renderTicker(){
