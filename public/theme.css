@@ -47,7 +47,7 @@ header{background:linear-gradient(90deg,#fff 0%,#fff 52%,#1a1a1a 80%,#000 100%);
 .circs button span{font-size:9.5px;font-weight:700;line-height:1.15;white-space:normal;text-transform:uppercase;color:#111;min-height:2.3em;display:flex;align-items:center}
 
 /* light panels for flash deals and new items */
-#flashBox,#newBox{margin:12px 10px 0;padding:12px 8px 10px;border-radius:16px;background:linear-gradient(180deg,#fff,#eeeeee)}
+#flashBox,#flashBox2,#newBox{margin:12px 10px 0;padding:12px 8px 10px;border-radius:16px;background:linear-gradient(180deg,#fff,#eeeeee)}
 .fdh{padding:0 2px 8px}
 .fdh h2{color:var(--red)}
 .fdh h2 svg{fill:var(--red)}
@@ -156,7 +156,7 @@ header{padding:2px 10px;gap:4px;grid-template-columns:44px 1fr auto}
 .circs .cp.noimg::after{font-size:min(5vw,22px)}
 .circs button span{font-size:8px;min-height:2em;line-height:1.1}
 
-#flashBox,#newBox{margin:8px 6px 0;padding:6px 6px 8px;border-radius:12px}
+#flashBox,#flashBox2,#newBox{margin:8px 6px 0;padding:6px 6px 8px;border-radius:12px}
 .sh{padding:0 2px 6px}
 .sh h2{font-size:16px}
 .sh h2 svg{width:18px;height:18px}
@@ -250,3 +250,21 @@ body{padding-bottom:84px}
 .circs button span{font-size:9px;min-height:2.1em;line-height:1.1}
 .catbox{padding:3px 4px 4px}
 .catbox .sh{padding-bottom:3px}
+
+/* never let anything make the page wider than the screen */
+html,body{max-width:100%;overflow-x:hidden}
+html{overflow-x:clip}
+.ticker{max-width:100%;contain:paint}
+#flashBox,#flashBox2,#newBox,.catbox,.promo2{max-width:calc(100vw - 12px);min-width:0;box-sizing:border-box}
+
+/* the two Flash Deals belts run in opposite directions: top left to right, lower right to left */
+#flashBox .fdt{animation-direction:reverse}
+#flashBox2 .fdt{animation-direction:normal}
+
+/* Flash Deals belts: fewer lines/edges around them */
+#flashBox,#flashBox2{background:#fff;box-shadow:none;border:0;padding:5px 0 4px}
+#flashBox .sh,#flashBox2 .sh{padding:0 8px 5px}
+#flashBox .fdw,#flashBox2 .fdw{margin:0;padding-bottom:2px}
+#flashBox .fdt,#flashBox2 .fdt{padding-left:0;gap:4px}
+#flashBox .fdi,#flashBox2 .fdi{box-shadow:none;border-radius:10px}
+#flashBox .fdp,#flashBox2 .fdp{border-radius:10px}
