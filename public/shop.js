@@ -9,7 +9,7 @@ const getTok=()=>{try{return localStorage.getItem("maxstyle_token")||"";}catch(e
 let newIds=new Set();   // the 12 newest products: they get the NEW label and make up "New Arrivals"
 let PRODUCTS=[],status="loading",cart=loadCart(),wish=new Set(loadWish()),cat="all",term="",onlyWish=false;
 let detail=null,dSize="",dColor="",dQty=1,dChart=false,dPhoto=0;
-$("#wa").href="https://wa.me/"+WHATSAPP;
+{const wa=$("#wa");if(wa)wa.href="https://wa.me/"+WHATSAPP;}
 
 function loadCart(){try{return JSON.parse(localStorage.getItem("maxstyle_cart")||"{}")||{};}catch(e){return {};}}
 function saveCart(){try{localStorage.setItem("maxstyle_cart",JSON.stringify(cart));}catch(e){}}
