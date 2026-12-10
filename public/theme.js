@@ -20,7 +20,7 @@
   },true);
 
   // ===== category row: a category without a photo gets an icon =====
-  const ICON={dresses:"👗",bags:"👜",shoes:"👟",phone:"🎧",men:"👔",all:"🛍️"};
+  const ICON={dresses:"👗",bags:"👜",shoes:"👟",phone:"🎧",men:"👔",toys:"🧸",electric:"🔌",umbrella:"☂️",school:"🎒",new:"✨",all:"🛍️"};
   function fillCats(){
     document.querySelectorAll(".circs button[data-circ]").forEach(b=>{
       const c=b.dataset.circ,cp=b.querySelector(".cp");if(!cp||c==="flash")return;
