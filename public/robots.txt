@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /orders.html
+Disallow: /banners.html
+Disallow: /paymethods.html
+Disallow: /photos.html
+Disallow: /pinreset.html
+Disallow: /api/
+
+Sitemap: https://max-style-shop.pages.dev/sitemap.xml
