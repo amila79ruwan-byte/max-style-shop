@@ -1,10 +1,10 @@
 import { hit } from "../_lib/ratelimit.js";
+import { TOKEN_MS, issueToken, customerByToken, revokeToken, revokeAllTokens } from "../_lib/token.js";
 // Customer accounts: sign up / sign in with phone + 4-digit PIN, profile, saved addresses, and order history.
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const normPhone = p => String(p || "").replace(/\D/g, "");
-const newToken = () => hex(crypto.getRandomValues(new Uint8Array(24)));
 const DISTRICTS = ["Colombo","Gampaha","Kalutara","Kandy","Matale","Nuwara Eliya","Galle","Matara","Hambantota","Jaffna","Kilinochchi","Mannar","Vavuniya","Mullaitivu","Batticaloa","Ampara","Trincomalee","Kurunegala","Puttalam","Anuradhapura","Polonnaruwa","Badulla","Monaragala","Ratnapura","Kegalle"];
 const MAX_ADDR = 10;
 // PIN hashing: PBKDF2-SHA256 with a random salt per customer (Cloudflare allows up to 100000 iterations).
@@ -77,19 +77,8 @@ async function clearFails(env, k) {
 
 // Login lasts 30 days. Every time the customer uses the site, the time is extended again
 // (when less than half is left), so someone who keeps using the shop stays signed in.
-const TOKEN_MS = 30 * 24 * 3600 * 1000;
-async function me(env, tok) {
-  if (!tok) return null;
-  const row = await env.DB.prepare("SELECT id,phone,name,phone2,district,address,token_exp FROM customers WHERE token=?").bind(tok).first();
-  if (!row) return null;
-  const now = Date.now(), exp = row.token_exp || 0;
-  delete row.token_exp;
-  if (exp && exp < now) return null;                         // expired: the customer must sign in again
-  if (!exp || exp - now < TOKEN_MS / 2) {
-    await env.DB.prepare("UPDATE customers SET token_exp=? WHERE id=?").bind(now + TOKEN_MS, row.id).run();
-  }
-  return row;
-}
+// (Tokens are stored only as hashes: see _lib/token.js.)
+const me = (env, tok) => customerByToken(env, tok, "c.id,c.phone,c.name,c.phone2,c.district,c.address");
 
 // Saved addresses of one customer (default first).
 async function addressesOf(env, cid) {
@@ -144,7 +133,8 @@ export async function onRequestPost({ request, env }) {
     if (!/^\d{4}$/.test(pin)) return J({ error: "New PIN must be 4 digits" }, 400);
     const row = await env.DB.prepare("SELECT id FROM customers WHERE phone=?").bind(phone).first();
     if (!row) return J({ error: "No account with this phone number" }, 404);
-    await env.DB.prepare("UPDATE customers SET pin_hash=?, token=NULL WHERE id=?").bind(await hashPin(env, phone, pin), row.id).run();
+    await env.DB.prepare("UPDATE customers SET pin_hash=? WHERE id=?").bind(await hashPin(env, phone, pin), row.id).run();
+    await revokeAllTokens(env, row.id);   // the old PIN may have been stolen: sign the customer out everywhere
     await clearFails(env, "phone:" + phone);   // a locked customer can sign in with the new PIN right away
     return J({ ok: true });
   }
@@ -158,8 +148,8 @@ export async function onRequestPost({ request, env }) {
       const lock = await lockedUntil(env, [pKey, iKey]);
       if (lock) return tooMany(lock);
     }
-    const row = await env.DB.prepare("SELECT id,pin_hash,token,token_exp FROM customers WHERE phone=?").bind(phone).first();
-    let tok = newToken();
+    const row = await env.DB.prepare("SELECT id,pin_hash FROM customers WHERE phone=?").bind(phone).first();
+    let tok;
     if (act === "signup") {
       if (row) return J({ error: "This phone number already has an account. Please sign in." }, 409);
       // Max 5 new accounts per hour per connection: stops mass fake sign-ups.
@@ -167,8 +157,10 @@ export async function onRequestPost({ request, env }) {
       const name = String(b.name || "").trim().slice(0, 100);
       if (!name) return J({ error: "Enter your name" }, 400);
       await env.DB.prepare(
-        "INSERT INTO customers (phone,name,phone2,district,address,pin_hash,token,token_exp,created) VALUES (?,?,?,?,?,?,?,?,?)"
-      ).bind(phone, name, normPhone(b.phone2) || null, DISTRICTS.includes(String(b.district || "")) ? String(b.district) : "", String(b.address || "").trim().slice(0, 500), await hashPin(env, phone, pin), tok, Date.now() + TOKEN_MS, Date.now()).run();
+        "INSERT INTO customers (phone,name,phone2,district,address,pin_hash,created) VALUES (?,?,?,?,?,?,?)"
+      ).bind(phone, name, normPhone(b.phone2) || null, DISTRICTS.includes(String(b.district || "")) ? String(b.district) : "", String(b.address || "").trim().slice(0, 500), await hashPin(env, phone, pin), Date.now()).run();
+      const made = await env.DB.prepare("SELECT id FROM customers WHERE phone=?").bind(phone).first();
+      tok = await issueToken(env, made.id);
     } else {
       if (!row || !(await verifyPin(env, row.pin_hash, phone, pin))) {
         await addFail(env, pKey, PHONE_MAX_FAILS);
@@ -176,9 +168,8 @@ export async function onRequestPost({ request, env }) {
         return J({ error: "Wrong phone number or PIN" }, 401);
       }
       await clearFails(env, pKey);
-      // Already signed in on another phone / browser? Reuse that sign-in so the other device is not logged out.
-      if (row.token && row.token_exp > Date.now()) tok = row.token;
-      await env.DB.prepare("UPDATE customers SET token=?, token_exp=? WHERE id=?").bind(tok, Date.now() + TOKEN_MS, row.id).run();
+      // A new sign-in token for this device. Other devices stay signed in (up to 5 at once).
+      tok = await issueToken(env, row.id);
       // Old SHA-256 hash: re-save it with the stronger hash now that we know the PIN.
       if (isLegacy(row.pin_hash)) await env.DB.prepare("UPDATE customers SET pin_hash=? WHERE id=?").bind(await hashPin(env, phone, pin), row.id).run();
     }
@@ -300,13 +291,14 @@ export async function onRequestPost({ request, env }) {
     await clearFails(env, pKey);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM addresses WHERE customer_id=?").bind(p.id),
+      env.DB.prepare("DELETE FROM customer_tokens WHERE customer_id=?").bind(p.id),
       env.DB.prepare("DELETE FROM customers WHERE id=?").bind(p.id)
     ]);
     return J({ ok: true });
   }
 
   if (act === "logout") {
-    await env.DB.prepare("UPDATE customers SET token=NULL WHERE id=?").bind(p.id).run();
+    await revokeToken(env, b.token);   // only this device is signed out
     return J({ ok: true });
   }
 

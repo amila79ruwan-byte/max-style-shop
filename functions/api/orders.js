@@ -1,6 +1,7 @@
 import { readJson } from "../_lib/json.js";
 import { expireUnpaid, SLIP_HOURS } from "../_lib/expire.js";
 import { hit } from "../_lib/ratelimit.js";
+import { customerByToken } from "../_lib/token.js";
 import { reserveLines, releaseTaken, restockItems } from "../_lib/stock.js";
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
 const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
@@ -40,8 +41,7 @@ async function notifyOwner(env, code, o) {
 
 // The signed-in customer for a token (or null).
 async function customerOf(env, token) {
-  if (!token) return null;
-  return await env.DB.prepare("SELECT id,phone FROM customers WHERE token=? AND (token_exp=0 OR token_exp>?)").bind(String(token), Date.now()).first();
+  return await customerByToken(env, token, "c.id,c.phone");
 }
 
 // First order discount: only for a signed-in customer, and only when there is no active (not cancelled)

@@ -57,7 +57,16 @@ CREATE TABLE IF NOT EXISTS customers (
   token_exp INTEGER DEFAULT 0,
   created INTEGER DEFAULT 0
 );
-CREATE INDEX IF NOT EXISTS idx_customers_token ON customers(token);
+CREATE INDEX IF NOT EXISTS idx_customers_token ON customers(token);   -- old plain tokens only; new sign-ins are in customer_tokens
+
+-- Sign-in tokens: only the SHA-256 hash is stored, never the token itself (see functions/_lib/token.js).
+CREATE TABLE IF NOT EXISTS customer_tokens (
+  hash TEXT PRIMARY KEY,
+  customer_id INTEGER NOT NULL,
+  exp INTEGER NOT NULL DEFAULT 0,
+  created INTEGER DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_ctokens_customer ON customer_tokens(customer_id);
 
 CREATE TABLE IF NOT EXISTS addresses (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
