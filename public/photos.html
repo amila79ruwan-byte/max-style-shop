@@ -80,7 +80,7 @@ async function loadProducts(){
 async function loadPhotos(){
   const id=$("#prod").value;
   const list=await (await fetch("/api/photos?product="+id)).json();
-  $("#photos").innerHTML=list.map(p=>`<div><img src="${p.url}" alt=""><button class="del" onclick="delPhoto(${p.id})">X</button></div>`).join("");
+  $("#photos").innerHTML=list.map(p=>`<div><img src="${esc(p.url)}" alt=""><button class="del" onclick="delPhoto(${p.id})">X</button></div>`).join("");
   $("#count").textContent=list.length+" / 5 photos";
   window._left=5-list.length;
 }

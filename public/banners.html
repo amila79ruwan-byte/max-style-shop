@@ -91,7 +91,7 @@ async function load() {
   const list = r.ok ? await r.json() : [];
   $("#count").textContent = list.length + " / 6";
   $("#list").innerHTML = list.map(b => `<div class="box" data-id="${b.id}">
-      <img class="thumb" src="${b.image}" alt="">
+      <img class="thumb" src="${esc(b.image)}" alt="">
       <label>Text</label><input class="t" value="${esc(b.text)}" maxlength="120">
       <label>Link</label><input class="l" value="${esc(b.link)}" maxlength="300">
       <label>Order</label><input class="p" type="number" value="${esc(b.pos)}">

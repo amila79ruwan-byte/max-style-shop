@@ -26,7 +26,7 @@ function renderFlash(){
   const one=p=>{
     const o=Number(p.old_price)||0,off=o>p.price?Math.round((o-p.price)*100/o):0;
     return '<div class="fdi" onclick="openDetail('+p.id+')"><div class="fdp">'+(off?'<b>'+off+'% OFF</b>':'')
-      +(p.image?'<img src="'+p.image+'" alt="" loading="lazy">':esc(p.name.charAt(0)))+'</div><div class="fdn">'+esc(p.name)
+      +(p.image?'<img src="'+esc(p.image)+'" alt="" loading="lazy">':esc(p.name.charAt(0)))+'</div><div class="fdn">'+esc(p.name)
       +'</div><div class="fdr">Rs. '+fmt(p.price)+(o>p.price?'<s>'+fmt(o)+'</s>':'')+'</div></div>';
   };
   const html=base.map(one).join("");
@@ -40,7 +40,7 @@ function renderFeatured(){
   const f=$("#feat");if(!f)return;
   const picked=PRODUCTS.filter(p=>Number(p.feat_order)>0).sort((a,b)=>a.feat_order-b.feat_order).slice(0,15);
   const list=picked.length?picked:PRODUCTS.slice(0,15);
-  f.innerHTML=list.map(p=>'<div class="fi" onclick="openDetail('+p.id+')"><div class="fp">'+(p.image?'<img src="'+p.image+'" alt="" loading="lazy">':esc(p.name.charAt(0)))+'</div><div class="fn">'+esc(p.name)+'</div><div class="fr">Rs. '+fmt(p.price)+'</div></div>').join("");
+  f.innerHTML=list.map(p=>'<div class="fi" onclick="openDetail('+p.id+')"><div class="fp">'+(p.image?'<img src="'+esc(p.image)+'" alt="" loading="lazy">':esc(p.name.charAt(0)))+'</div><div class="fn">'+esc(p.name)+'</div><div class="fr">Rs. '+fmt(p.price)+'</div></div>').join("");
   startFeat();
 }
 function stopFeat(){if(featTimer){clearInterval(featTimer);featTimer=null;}}

@@ -669,7 +669,7 @@ async function loadPhotos(){
   if(!editId){$("#pbox").style.display="none";return;}
   $("#pbox").style.display="block";
   const list=await (await fetch("/api/photos?product="+editId)).json();
-  $("#photos").innerHTML=list.map(p=>`<div><img src="${p.url}" alt=""><button onclick="delPhoto(${p.id})">X</button></div>`).join("");
+  $("#photos").innerHTML=list.map(p=>`<div><img src="${esc(p.url)}" alt=""><button onclick="delPhoto(${p.id})">X</button></div>`).join("");
   $("#pcount").textContent=list.length+" / 5 photos";
   window._left=5-list.length;
 }
@@ -992,7 +992,7 @@ async function viewSlip(id){
   const m=document.createElement("div");
   m.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);overflow:auto;padding:14px;text-align:center";
   m.innerHTML='<div style="max-width:520px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:10px"><b>'+esc(o.code||"")+' · Rs. '+money(o.total)+'</b><button class="sec" style="width:auto;padding:8px 16px" id="slipX">Close</button></div>'
-    +list.map(x=>'<div style="margin-bottom:12px"><img src="'+x.image+'" style="max-width:100%;border-radius:10px;background:#fff"><div style="color:#bbb;font-size:12px;margin-top:4px">'+esc(dt(x.created))+'</div></div>').join("")
+    +list.map(x=>'<div style="margin-bottom:12px"><img src="'+esc(x.image)+'" style="max-width:100%;border-radius:10px;background:#fff"><div style="color:#bbb;font-size:12px;margin-top:4px">'+esc(dt(x.created))+'</div></div>').join("")
     +(o.pay_state!=="paid"&&(o.payment||"cod")!=="cod"?'<button id="slipPaid" style="width:100%;height:50px;border:0;border-radius:12px;background:#1a7f37;color:#fff;font-weight:700;font-size:16px">Slip හරි ✓ · Mark as paid</button>':"")
     +'</div>';
   document.body.appendChild(m);
@@ -1101,7 +1101,7 @@ async function loadBanners(){
   const list=r.ok?await r.json():[];
   $("#bcount").textContent=list.length+" / 6";
   $("#blist").innerHTML=list.map(b=>`<div class="item" style="display:block" data-bid="${b.id}">
-      <img src="${b.image}" alt="" style="width:100%;aspect-ratio:12/5;object-fit:cover;border-radius:8px;background:#eee;margin-bottom:6px">
+      <img src="${esc(b.image)}" alt="" style="width:100%;aspect-ratio:12/5;object-fit:cover;border-radius:8px;background:#eee;margin-bottom:6px">
       <input class="bt" value="${esc(b.text)}" maxlength="120" placeholder="Text">
       <input class="bl" value="${esc(b.link)}" maxlength="300" placeholder="Link">
       <input class="bp" type="number" value="${esc(b.pos)}" placeholder="Order">
@@ -1157,7 +1157,7 @@ function drawCircs(){
   const used=CIRCS.filter(([k])=>CB[k]>0).sort((a,b)=>CB[a[0]]-CB[b[0]]).map(([k])=>CB[k]+" "+cbName(k));
   $("#cbsum").textContent="Home bar: "+(used.length?used.join("  ›  ")+"  ›  All":"All");
   $("#circs").innerHTML=CIRCS.map(([k,n])=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee;margin-top:8px">
-      <img src="${CIMG[k]||BLANK}" alt="" style="width:92px;height:42px;border-radius:8px;object-fit:contain;background:#f4f1e8;border:2px solid #c9a24a;flex:none">
+      <img src="${esc(CIMG[k]||BLANK)}" alt="" style="width:92px;height:42px;border-radius:8px;object-fit:contain;background:#f4f1e8;border:2px solid #c9a24a;flex:none">
       <div style="flex:1;min-width:0"><b style="display:block;margin-bottom:4px">${n}</b>
       <select data-cpos="${k}" style="margin:0 0 6px"><option value="0">Hidden</option>${[1,2,3,4,5].map(i=>`<option value="${i}" ${CB[k]===i?"selected":""}>Place ${i}</option>`).join("")}</select>
       <input type="file" accept="image/*" data-cup="${k}" style="margin:0">

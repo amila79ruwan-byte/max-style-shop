@@ -144,10 +144,10 @@ function closeDetail(){
 function photosHtml(p){
   if(p.photos&&p.photos.length){
     const n=p.photos.length;
-    return '<div class="galw"><div class="gal">'+p.photos.map(x=>'<img src="'+x.url+'" alt="">').join("")+'</div>'
+    return '<div class="galw"><div class="gal">'+p.photos.map(x=>'<img src="'+esc(x.url)+'" alt="">').join("")+'</div>'
       +(n>1?'<button class="gal-nav gal-prev" data-gal="-1" aria-label="Previous photo">\u2039</button><button class="gal-nav gal-next" data-gal="1" aria-label="Next photo">\u203a</button><span class="gal-count">'+(dPhoto+1)+' / '+n+'</span>':'')+'</div>';
   }
-  return '<div class="pm-img">'+(p.image?'<img src="'+p.image+'" alt="">':esc(p.name.charAt(0)))+'</div>';
+  return '<div class="pm-img">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':esc(p.name.charAt(0)))+'</div>';
 }
 function renderDetail(){
   const p=detail;
@@ -189,7 +189,7 @@ function addFromDetail(){
 // Old price (crossed out) + discount %, only when the admin set an old price higher than the real price. Display only.
 function oldPrice(p){const o=Number(p.old_price)||0;return o>p.price?'<s class="oldp">Rs. '+fmt(o)+'</s>':'';}
 function card(p){
-  const img=p.image?'<img src="'+p.image+'" alt="" loading="lazy">':esc(p.name.charAt(0));
+  const img=p.image?'<img src="'+esc(p.image)+'" alt="" loading="lazy">':esc(p.name.charAt(0));
   return '<article class="card" onclick="openDetail('+p.id+')">'+(newIds.has(p.id)?'<span class="new">NEW</span>':'')
    +'<button class="heart'+(wish.has(p.id)?" on":"")+'" onclick="event.stopPropagation();toggleWish('+p.id+')" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg></button>'
    +'<div class="ph">'+img+'</div><div class="info"><h3>'+esc(p.name)+'</h3><div class="price">Rs. '+fmt(p.price)+oldPrice(p)+'</div>'
@@ -218,7 +218,7 @@ function renderCart(){
     const p=prodOf(k),{size,color}=parseKey(k);
     total+=p.price*cart[k];n+=cart[k];
     const opts=[size?"Size: "+size:"",color?"Color: "+color:""].filter(Boolean).join(" · ");
-    const thumb=p.image?'<img src="'+p.image+'" alt="" style="width:52px;height:64px;object-fit:cover;border-radius:6px;flex:none">':'';
+    const thumb=p.image?'<img src="'+esc(p.image)+'" alt="" style="width:52px;height:64px;object-fit:cover;border-radius:6px;flex:none">':'';
     return '<div class="row">'+thumb+'<span>'+esc(p.name)+(opts?"<small>"+esc(opts)+"</small>":"")+'</span><span class="qty"><button data-k="'+esc(k)+'" data-d="-1" aria-label="Remove one">−</button>'+cart[k]+'<button data-k="'+esc(k)+'" data-d="1" aria-label="Add one">+</button></span><b>Rs. '+fmt(p.price*cart[k])+"</b></div>";
   }).join(""):'<p class="note">Your cart is empty. Add something from the collection.</p>';
   $("#total").textContent=fmt(total);updateSummary();$("#cnt").textContent=n;
