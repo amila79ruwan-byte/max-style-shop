@@ -1,0 +1,7 @@
+{
+  "name": "max-style-shop",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs" },
+  "devDependencies": { "terser": "5.31.6" }
+}

@@ -27,6 +27,16 @@ It is safe to run again: every table uses `IF NOT EXISTS`.
 - `functions/_lib/` – shared code: `expire.js` (auto-cancel unpaid orders after 24 h), `ratelimit.js` (limits), `serve.js` (safe image serving + cache).
 - `functions/api/` – one file per API: products, orders, account, banners, photos, paymethods, installs, images.
 
+## Changing the shop's JavaScript (important)
+`public/index.html` loads only **`public/app.min.js`**. That file is generated, never edit it by hand. Edit the source files instead
+(`shop.js`, `shop2.js` ... `shop6.js`, `account.js`, `checkout-form.js`, `social.js`, `freebar.js`, `theme.js`, `homebar.js`, `install.js`, `lang.js`), then run:
+
+```
+npm install      # first time only
+npm run build    # rebuilds public/app.min.js (the file order is in scripts/build.mjs)
+```
+Then raise the `?v=` number after `app.min.js` in `public/index.html`, so browsers fetch the new file, and commit `app.min.js` together with the source change.
+
 ## Limits built into the code
 | What | Limit |
 |---|---|
