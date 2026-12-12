@@ -7,6 +7,12 @@ Online shop for Sri Lanka. Static pages in `public/`, API in `functions/` (Cloud
 **D1 binding** (Settings → Bindings → D1 database)
 - Variable name: `DB`  (must be exactly this)
 
+**R2 bucket for payment slip photos** (optional, recommended: keeps the D1 database small)
+1. Cloudflare dashboard → R2 → Create bucket (any name, for example `max-style-slips`).
+2. Pages project → Settings → Bindings → Add → R2 bucket → Variable name: `SLIPS` (exactly this), pick the bucket. Redeploy.
+3. Slips already inside the database: send `POST /api/slip?migrate=1` with the `x-admin-password` header, repeat until it answers `remaining: 0`.
+Without the binding everything still works (photos stay inside D1). Deleting an order or resetting all orders also deletes its photos from R2.
+
 **Environment variables / secrets** (Settings → Variables and Secrets)
 
 | Name | Needed? | What it does |

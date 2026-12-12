@@ -2,6 +2,7 @@ import { readJson } from "../_lib/json.js";
 import { expireUnpaid, SLIP_HOURS } from "../_lib/expire.js";
 import { hit } from "../_lib/ratelimit.js";
 import { customerByToken } from "../_lib/token.js";
+import { deleteSlips } from "../_lib/slipstore.js";
 import { reserveLines, releaseTaken, restockItems } from "../_lib/stock.js";
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
 const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
@@ -312,6 +313,7 @@ export async function onRequestDelete({ request, env }) {
     const back = [];
     for (const o of results) if (o.status !== "cancelled" && o.status !== "delivered") back.push(...parseItems(o.items));
     await restockItems(env, back);
+    try { const { results: sl } = await env.DB.prepare("SELECT image FROM order_slips WHERE image LIKE 'r2:%'").all(); await deleteSlips(env, sl.map(x => x.image)); } catch (e) { /* R2 cleanup must never block the reset */ }
     await env.DB.batch([
       env.DB.prepare("DELETE FROM order_slips"),
       env.DB.prepare("DELETE FROM orders"),
@@ -324,6 +326,7 @@ export async function onRequestDelete({ request, env }) {
   const cur = await env.DB.prepare("SELECT status,items FROM orders WHERE id=?").bind(id).first();
   if (!cur) return J({ error: "Order not found" }, 404);
   if (cur.status !== "cancelled" && cur.status !== "delivered") await restockItems(env, parseItems(cur.items));   // delivered goods already left the shop
+  try { const { results: sl } = await env.DB.prepare("SELECT image FROM order_slips WHERE order_id=? AND image LIKE 'r2:%'").bind(id).all(); await deleteSlips(env, sl.map(x => x.image)); } catch (e) { /* R2 cleanup must never block the delete */ }
   await env.DB.batch([env.DB.prepare("DELETE FROM order_slips WHERE order_id=?").bind(id), env.DB.prepare("DELETE FROM orders WHERE id=?").bind(id)]);
   return J({ ok: true });
 }

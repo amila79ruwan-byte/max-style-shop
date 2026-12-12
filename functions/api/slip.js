@@ -1,6 +1,7 @@
 import { readJson } from "../_lib/json.js";
 import { hit } from "../_lib/ratelimit.js";
 import { sendTelegram } from "../_lib/notify.js";
+import { putSlip, getSlip, hasR2 } from "../_lib/slipstore.js";
 // Bank / online payment slip photos.
 //  POST (customer): { code, phone, image }  -> order code + phone must match; saves the photo, moves the order to "slip_sent".
 //  GET  (admin only, password): ?order=ID    -> [{ id, image, created }]  (the photos are never public: they show bank details)
@@ -14,6 +15,20 @@ const MAX_SLIPS = 3;        // per order
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  // Admin, one time after the R2 bucket is bound: moves the slip photos that are still inside D1 into R2.
+  // Call it (POST /api/slip?migrate=1 with the x-admin-password header) again until it says remaining: 0.
+  if (new URL(request.url).searchParams.get("migrate") === "1") {
+    if (!ok(request, env)) return J({ error: "Wrong password" }, 401);
+    if (!hasR2(env)) return J({ error: "R2 bucket is not bound. Add an R2 binding named SLIPS first." }, 400);
+    const { results } = await env.DB.prepare("SELECT id,order_id,image FROM order_slips WHERE image LIKE 'data:%' LIMIT 20").all();
+    let moved = 0;
+    for (const r of results) {
+      const stored = await putSlip(env, r.order_id, r.image);
+      if (stored.startsWith("r2:")) { await env.DB.prepare("UPDATE order_slips SET image=? WHERE id=?").bind(stored, r.id).run(); moved++; }
+    }
+    const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM order_slips WHERE image LIKE 'data:%'").first();
+    return J({ ok: true, moved, remaining: left ? left.n : 0 });
+  }
   const b = await readJson(request);
   if (!b) return J({ error: "Bad request" }, 400);
   const m = String(b.code || "").trim().toUpperCase().match(/^MS-(\d+)$/);
@@ -31,8 +46,9 @@ export async function onRequestPost(context) {
   const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM order_slips WHERE order_id=?").bind(id).first();
   if (c && c.n >= MAX_SLIPS) return J({ error: "You already sent " + MAX_SLIPS + " slips for this order. Please WhatsApp us." }, 400);
 
+  const stored = await putSlip(env, id, image);   // R2 pointer when the SLIPS bucket is bound, otherwise the photo itself
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO order_slips (order_id,image,created) VALUES (?,?,?)").bind(id, image, Date.now()),
+    env.DB.prepare("INSERT INTO order_slips (order_id,image,created) VALUES (?,?,?)").bind(id, stored, Date.now()),
     env.DB.prepare("UPDATE orders SET pay_state='slip_sent' WHERE id=? AND pay_state IN ('awaiting','slip_sent')").bind(id)
   ]);
   try { context.waitUntil(sendTelegram(env, "Slip received for " + m[0] + " - " + o.name + " - Rs. " + o.total + "\nOpen admin > Orders > View slip, then Mark as paid.")); } catch (e) {}
@@ -44,5 +60,5 @@ export async function onRequestGet({ request, env }) {
   const id = Number(new URL(request.url).searchParams.get("order"));
   if (!id) return J([]);
   const { results } = await env.DB.prepare("SELECT id,image,created FROM order_slips WHERE order_id=? ORDER BY id").bind(id).all();
-  return J(results);
+  return J(await Promise.all(results.map(async r => ({ ...r, image: await getSlip(env, r.image) }))));
 }
