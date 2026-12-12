@@ -27,7 +27,7 @@
     const list = (ACC() && ACC().CITIES[district]) || [];
     const inList = list.includes(selected);
     c.innerHTML = '<option value="">Select city</option>'
-      + list.map(x => '<option' + (x === selected ? " selected" : "") + ">" + escH(x) + "</option>").join("")
+      + list.map(x => '<option value="' + escH(x) + '"' + (x === selected ? " selected" : "") + ">" + escH(x) + "</option>").join("")
       + '<option value="__other"' + (selected && !inList ? " selected" : "") + ">Other</option>";
     o.style.display = selected && !inList ? "block" : "none";
     o.value = selected && !inList ? selected : "";
