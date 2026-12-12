@@ -1,5 +1,6 @@
+import { isAdmin } from "../_lib/auth.js";
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
-const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
+const ok = isAdmin;
 const MAX = 5;
 
 // Public: GET /api/photos?product=ID  -> [{id,url}]

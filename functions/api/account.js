@@ -1,4 +1,5 @@
 import { hit } from "../_lib/ratelimit.js";
+import { isAdmin } from "../_lib/auth.js";
 import { TOKEN_MS, issueToken, customerByToken, revokeToken, revokeAllTokens } from "../_lib/token.js";
 // Customer accounts: sign up / sign in with phone + 4-digit PIN, profile, saved addresses, and order history.
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
@@ -120,14 +121,8 @@ export async function onRequestPost({ request, env }) {
 
   // Admin: reset a customer's PIN (used from the PIN reset page).
   if (act === "adminReset") {
-    const aKey = "admin:" + clientIp(request);
-    const aLock = await lockedUntil(env, [aKey]);
-    if (aLock) return tooMany(aLock);
-    if (!env.ADMIN_PASSWORD || request.headers.get("x-admin-password") !== env.ADMIN_PASSWORD) {
-      await addFail(env, aKey, PHONE_MAX_FAILS);
-      return J({ error: "Wrong password" }, 401);
-    }
-    await clearFails(env, aKey);
+    // Wrong passwords are counted and locked by functions/_middleware.js (10 wrong = 15 minutes for the whole admin area), so this page needs no counter of its own.
+    if (!isAdmin(request, env)) return J({ error: "Wrong password" }, 401);
     const phone = normPhone(b.phone), pin = String(b.new_pin || "");
     if (phone.length < 9) return J({ error: "Enter a valid phone number" }, 400);
     if (!/^\d{4}$/.test(pin)) return J({ error: "New PIN must be 4 digits" }, 400);

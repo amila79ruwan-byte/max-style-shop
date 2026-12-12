@@ -1,8 +1,9 @@
 import { readJson } from "../_lib/json.js";
+import { isAdmin } from "../_lib/auth.js";
 import { expireUnpaid } from "../_lib/expire.js";
 import { ensureVariants } from "../_lib/stock.js";
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
-const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
+const ok = isAdmin;
 const normList = v => (Array.isArray(v) ? v : String(v || "").split(",")).map(s => String(s).trim()).filter(Boolean).join(",");
 const CATS = ["women", "men", "kids", "bedsheets", "towels", "pillows", "phone", "toys", "electric", "umbrella", "bags", "school"];
 // NEW label: products.is_new = 1 means "show the NEW label and list it in New Arrivals" (ticked in the admin).

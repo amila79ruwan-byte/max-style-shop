@@ -1,10 +1,11 @@
 import { readJson } from "../_lib/json.js";
+import { isAdmin } from "../_lib/auth.js";
 // Photos for the round category buttons on the home page (Dresses, Phone, School, Bags).
 // Public GET: { key: "/api/circle-image?key=..&v=.." } for the circles that have a photo.
 // Admin (password): POST {key, image} sets a photo, DELETE ?key= removes it.
 // The table is created automatically the first time, so no SQL has to be run.
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
-const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
+const ok = isAdmin;
 const KEYS = ["dresses", "phone", "toys", "electric", "umbrella", "bags", "school", "new", "men", "women"];
 
 async function ensure(env) {

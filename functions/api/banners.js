@@ -1,7 +1,8 @@
 import { readJson } from "../_lib/json.js";
+import { isAdmin } from "../_lib/auth.js";
 // Home page banners (slideshow). Public: the shown banners. Admin (password): all banners, add, edit, delete.
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
-const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
+const ok = isAdmin;
 const MAX_BANNERS = 6;
 
 // The photo itself is not sent in the list (it is big). The list gives a small URL, and the browser loads + caches the photo from it.

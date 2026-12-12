@@ -1,7 +1,8 @@
 import { readJson } from "../_lib/json.js";
+import { isAdmin } from "../_lib/auth.js";
 // Payment methods (bank deposit / online transfer). Public: the active ones. Admin (password): all, add, edit, delete.
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
-const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
+const ok = isAdmin;
 const TYPES = ["bank", "online"];
 const MAX_METHODS = 10;
 

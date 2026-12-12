@@ -2,6 +2,7 @@
 // wrong passwords are counted per IP address. After ADMIN_MAX_FAILS wrong passwords the IP is locked
 // for 15 minutes (even the right password is refused during the lock). Requests with no password
 // header (normal customers) are never counted. Uses the login_attempts table made earlier.
+import { safeEq } from "./_lib/auth.js";
 const ADMIN_MAX_FAILS = 10;
 const LOCK_MS = 15 * 60 * 1000;
 const FORGET_MS = 60 * 60 * 1000;
@@ -18,7 +19,7 @@ export async function onRequest({ request, env, next }) {
       return new Response(JSON.stringify({ error: "Too many wrong attempts. Try again in " + mins + " minutes." }),
         { status: 429, headers: { "content-type": "application/json" } });
     }
-    if (given === env.ADMIN_PASSWORD) {
+    if (safeEq(given, env.ADMIN_PASSWORD)) {
       if (row && row.n > 0) await env.DB.prepare("DELETE FROM login_attempts WHERE k=?").bind(k).run();
     } else {
       let n = row ? row.n : 0;

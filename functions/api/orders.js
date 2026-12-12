@@ -1,11 +1,12 @@
 import { readJson } from "../_lib/json.js";
+import { isAdmin } from "../_lib/auth.js";
 import { expireUnpaid, SLIP_HOURS } from "../_lib/expire.js";
 import { hit } from "../_lib/ratelimit.js";
 import { customerByToken } from "../_lib/token.js";
 import { deleteSlips } from "../_lib/slipstore.js";
 import { reserveLines, releaseTaken, restockItems } from "../_lib/stock.js";
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
-const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
+const ok = isAdmin;
 const STATUSES = ["received", "confirmed", "packed", "out", "delivered", "cancelled"];
 const DISTRICTS = ["Colombo","Gampaha","Kalutara","Kandy","Matale","Nuwara Eliya","Galle","Matara","Hambantota","Jaffna","Kilinochchi","Mannar","Vavuniya","Mullaitivu","Batticaloa","Ampara","Trincomalee","Kurunegala","Puttalam","Anuradhapura","Polonnaruwa","Badulla","Monaragala","Ratnapura","Kegalle"];
 const clean = s => String(s || "").trim().slice(0, 200);

@@ -29,7 +29,7 @@ It is safe to run again: every table uses `IF NOT EXISTS`.
 ## Folders
 - `public/` – the website. Admin pages: `admin.html` (products, orders, stats), `orders.html`, `photos.html`, `banners.html`, `paymethods.html`, `pinreset.html`.
 - `public/_headers` – security headers (CSP etc.). If a page breaks after changing it, remove the `Content-Security-Policy` line first.
-- `functions/_middleware.js` – locks an IP for 15 min after 10 wrong admin passwords.
+- `functions/_middleware.js` – locks an IP for 15 min after 10 wrong admin passwords (the one lock rule for every admin page, including PIN reset). `functions/_lib/auth.js` – the admin password check all APIs use.
 - `functions/_lib/` – shared code: `expire.js` (auto-cancel unpaid orders after 24 h), `ratelimit.js` (limits), `serve.js` (safe image serving + cache).
 - `functions/api/` – one file per API: products, orders, account, banners, photos, paymethods, installs, images.
 

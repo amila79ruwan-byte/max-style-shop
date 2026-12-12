@@ -1,4 +1,5 @@
 import { readJson } from "../_lib/json.js";
+import { isAdmin } from "../_lib/auth.js";
 import { hit } from "../_lib/ratelimit.js";
 import { sendTelegram } from "../_lib/notify.js";
 import { putSlip, getSlip, hasR2 } from "../_lib/slipstore.js";
@@ -6,7 +7,7 @@ import { putSlip, getSlip, hasR2 } from "../_lib/slipstore.js";
 //  POST (customer): { code, phone, image }  -> order code + phone must match; saves the photo, moves the order to "slip_sent".
 //  GET  (admin only, password): ?order=ID    -> [{ id, image, created }]  (the photos are never public: they show bank details)
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
+const ok = isAdmin;
 const last9 = p => String(p || "").replace(/\D/g, "").slice(-9);
 const clientIp = r => r.headers.get("cf-connecting-ip") || "unknown";
 const IMG = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/;

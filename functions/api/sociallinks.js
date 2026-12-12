@@ -1,11 +1,12 @@
 import { readJson } from "../_lib/json.js";
+import { isAdmin } from "../_lib/auth.js";
 // "Follow us" icons (bottom of the page and bottom of the side menu).
 // Public GET: { facebook: "https://...", whatsapp: "", ... } only for the icons that are switched on (a link left empty is not shown,
 //   except WhatsApp, where empty means "use the shop's own WhatsApp number").
 // Admin (password): GET returns every row { url, active } for editing, POST { links: { facebook: { url, active }, ... } } saves.
 // The table is created automatically the first time, so no SQL has to be run.
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-const ok = (r, e) => e.ADMIN_PASSWORD && r.headers.get("x-admin-password") === e.ADMIN_PASSWORD;
+const ok = isAdmin;
 const KEYS = ["facebook", "instagram", "tiktok", "youtube", "whatsapp"];
 
 async function ensure(env) {
