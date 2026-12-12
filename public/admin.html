@@ -270,7 +270,7 @@ body{padding-bottom:88px}
   <input id="ph" inputmode="tel" placeholder="Phone number (admins only - owner leave empty)">
   <input id="pw" type="password" placeholder="Password">
   <button id="go">Log in</button>
-  <button id="fp" class="sec" style="display:none">&#128274; Log in with fingerprint</button>
+  <button id="fp" class="sec" style="display:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-5px;margin-right:6px"><path d="M12 11v3a6 6 0 0 1-1.2 3.6"/><path d="M8.5 14.5v-2.5a3.5 3.5 0 0 1 7 0v1.2c0 2.3-.6 4.6-1.8 6.5"/><path d="M5.3 17c.5-1.5.7-3.1.7-4.7a6 6 0 0 1 12 0c0 1.4-.1 2.8-.4 4.1"/><path d="M3.5 9.5A9 9 0 0 1 20.5 9"/><path d="M19 15.2c-.2 1.5-.6 3-1.2 4.4"/><path d="M8.2 19.7c.5-.9.9-1.8 1.1-2.8"/></svg>Log in with fingerprint</button>
   <div class="msg" id="lmsg"></div>
   <a href="/adminjoin.html" style="display:block;text-align:center;font-size:14px;color:#1a6fd4">New admin or forgot password?</a>
 </div>
@@ -284,7 +284,7 @@ body{padding-bottom:88px}
     <button id="gBanners" style="padding:18px;font-size:18px;margin-bottom:12px">Banners</button>
     <button id="gPay" style="padding:18px;font-size:18px;margin-bottom:12px">Payment methods</button>
     <button id="gPin" style="padding:18px;font-size:18px;margin-bottom:12px">Reset customer PIN</button>
-    <button id="gAdm" style="padding:18px;font-size:18px">Admins &amp; my login</button>
+    <button id="gAdm" style="padding:18px;font-size:18px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-5px;margin-right:6px"><path d="M12 11v3a6 6 0 0 1-1.2 3.6"/><path d="M8.5 14.5v-2.5a3.5 3.5 0 0 1 7 0v1.2c0 2.3-.6 4.6-1.8 6.5"/><path d="M5.3 17c.5-1.5.7-3.1.7-4.7a6 6 0 0 1 12 0c0 1.4-.1 2.8-.4 4.1"/><path d="M3.5 9.5A9 9 0 0 1 20.5 9"/><path d="M19 15.2c-.2 1.5-.6 3-1.2 4.4"/><path d="M8.2 19.7c.5-.9.9-1.8 1.1-2.8"/></svg>Admins &amp; my login (fingerprint)</button>
   </div>
 
   <!-- Step 1: choose a category -->
@@ -1283,9 +1283,10 @@ $("#go").onclick=async()=>{
 };
 const b64u={enc:b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),dec:s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}};
 let fpCred="";try{fpCred=localStorage.getItem("fpCred")||"";}catch(e){}
-if(fpCred&&window.PublicKeyCredential)$("#fp").style.display="block";
+if(window.PublicKeyCredential)$("#fp").style.display="block";   // always shown; it explains what to do first if this phone is not set up yet
 $("#fp").onclick=async()=>{
   $("#lmsg").textContent="";
+  if(!fpCred){$("#lmsg").textContent="Fingerprint is not turned on for this phone yet. Log in with your password first, then open \"Admins & my login\" and turn it on.";return;}
   try{
     const c=await (await fetch("/api/admins",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"fpChallenge",cred:fpCred})})).json();
     if(!c.challenge)throw new Error(c.error||"x");
