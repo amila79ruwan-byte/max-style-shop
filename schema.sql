@@ -135,3 +135,6 @@ CREATE INDEX IF NOT EXISTS idx_slips_order ON order_slips(order_id);
 CREATE TABLE IF NOT EXISTS catbar (k TEXT PRIMARY KEY, pos INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS circle_photos (k TEXT PRIMARY KEY, image TEXT NOT NULL, updated INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS social_links (k TEXT PRIMARY KEY, url TEXT DEFAULT '', active INTEGER DEFAULT 1);
+
+-- SMS verification codes (hashed, 10 minutes). The code also creates this table by itself if missing.
+CREATE TABLE IF NOT EXISTS sms_codes (k TEXT PRIMARY KEY, code_hash TEXT NOT NULL, exp INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0);

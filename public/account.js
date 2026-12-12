@@ -180,10 +180,21 @@ function authHtml() {
     + (up ? '<label>Second phone (optional)</label><input id="aP2" inputmode="tel">'
       + '<label>District</label><select id="aD"><option value="">Select district</option>' + DISTRICTS.map(d => '<option>' + d + '</option>').join("") + '</select>'
       + '<label>Delivery address</label><textarea id="aA" rows="3"></textarea>' : '')
-    + '<button class="ac-btn" data-act="' + (up ? 'doSignup' : 'doLogin') + '">' + (up ? 'Create account' : 'Sign in') + '</button>'
+    + (up ? '<div id="aCodeRow" style="display:none"><label>SMS code (sent to your phone)</label><input id="aCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><a href="#" data-act="resendCode" style="display:block;margin-top:6px;color:#1a7f37;font-weight:600">Send the code again</a></div>' : '')
+    + '<button class="ac-btn" id="aGo" data-act="' + (up ? 'doSignup' : 'doLogin') + '">' + (up ? 'Create account' : 'Sign in') + '</button>'
     + '<div class="ac-err" id="aErr"></div>'
-    + (up ? '' : '<a href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent("Hi Max Style, I forgot my PIN. Please reset it for me. My phone number: ") + '" onclick="var i=document.getElementById(\'aP\');this.href=\'https://wa.me/' + WHATSAPP + '?text=\'+encodeURIComponent(\'Hi Max Style, I forgot my PIN. Please reset it for me. My phone number: \'+(i?i.value.trim():\'\'))" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px;color:#1a7f37;font-weight:600;text-decoration:none">Forgot your PIN? Message us on WhatsApp</a>')
+    + (up ? '' : '<a href="#" data-act="goReset" style="display:block;text-align:center;margin-top:12px;color:#1a7f37;font-weight:600;text-decoration:none">Forgot your PIN? Get an SMS code</a><a href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent("Hi Max Style, I forgot my PIN. Please reset it for me. My phone number: ") + '" onclick="var i=document.getElementById(\'aP\');this.href=\'https://wa.me/' + WHATSAPP + '?text=\'+encodeURIComponent(\'Hi Max Style, I forgot my PIN. Please reset it for me. My phone number: \'+(i?i.value.trim():\'\'))" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px;color:#1a7f37;font-weight:600;text-decoration:none">Forgot your PIN? Message us on WhatsApp</a>')
     + '</div>';
+}
+function resetHtml() {
+  return '<div class="ac-card ac-f"><p style="margin:0 0 8px;font-size:14px">Enter your phone number. We will send you a code by SMS, then you choose a new PIN.</p>'
+    + '<label>Phone number</label><input id="aP" inputmode="tel" placeholder="07XXXXXXXX">'
+    + '<button class="ac-btn" data-act="sendReset" style="margin-top:8px">Send SMS code</button>'
+    + '<div id="aRst" style="display:none"><label>SMS code</label><input id="aCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">'
+    + '<label>New 4-digit PIN</label><input id="aPin" type="password" inputmode="numeric" maxlength="4">'
+    + '<button class="ac-btn" data-act="doReset" style="margin-top:8px">Save new PIN</button></div>'
+    + '<div class="ac-err" id="aErr"></div>'
+    + '<a href="https://wa.me/' + WHATSAPP + '" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px;color:#1a7f37;font-weight:600;text-decoration:none">No SMS? Message us on WhatsApp</a></div>';
 }
 function purchases() {
   curOrders = P ? serverBills() : loadMyOrders();
@@ -253,7 +264,7 @@ function settingsHtml() {
 }
 function infoHtml(html) { return '<div class="ac-card">' + html + '</div>'; }
 
-const TITLES = {home:"My Account",signin:"Sign in",signup:"Sign up",purchases:"My orders / Bills",settings:"Settings",about:"About Us",faq:"FAQs",addresses:"My Addresses",addrform:"Address"};
+const TITLES = {home:"My Account",signin:"Sign in",signup:"Sign up",reset:"Reset PIN",purchases:"My orders / Bills",settings:"Settings",about:"About Us",faq:"FAQs",addresses:"My Addresses",addrform:"Address"};
 function render() {
   const m = ensure();
   // Keep the browser history entry in sync with the page being shown.
@@ -261,6 +272,7 @@ function render() {
   let body = "";
   if (view === "home") body = homeHtml();
   else if (view === "signin" || view === "signup") body = authHtml();
+  else if (view === "reset") body = resetHtml();
   else if (view === "purchases") body = purchases();
   else if (view === "addresses") body = addressesHtml();
   else if (view === "addrform") body = addrFormHtml();
@@ -281,6 +293,7 @@ function ensure() {
     m.addEventListener("click", e => {
       const b = e.target.closest("[data-act],[data-bill],[data-confirm],[data-ae],[data-ad],[data-adef]");
       if (!b || !m.contains(b)) return;
+      if (b.tagName === "A") e.preventDefault();
       if (b.hasAttribute("data-bill")) { const bill = curOrders[+b.getAttribute("data-bill")]; if (bill) downloadBill(bill); return; }
       if (b.hasAttribute("data-confirm")) { const o = curOrders[+b.getAttribute("data-confirm")]; if (o) confirmOrder(o.code); return; }
       if (b.hasAttribute("data-ae")) { editAddr = (P.addresses || []).find(a => String(a.id) === b.getAttribute("data-ae")) || null; if (editAddr) goView("addrform"); return; }
@@ -347,8 +360,39 @@ async function act(a) {
     if (!r.ok) return err("aErr", r.d.error || "Could not sign in");
     setTok(r.d.token); await loadProfile(); fillCheckout(); view = "home"; return render();
   }
+  if (a === "goReset") return goView("reset");
+  if (a === "sendReset") {
+    const r = await post({ action: "sendCode", purpose: "reset", phone: v("aP") });
+    if (!r.ok) return err("aErr", r.d.error || "Could not send the code");
+    if (r.d.sms === false) return err("aErr", "SMS reset is not available right now. Please message us on WhatsApp.");
+    const box = document.getElementById("aRst"); if (box) box.style.display = "block";
+    return err("aErr", "If this number has an account, a code was sent by SMS.");
+  }
+  if (a === "doReset") {
+    const r = await post({ action: "resetPin", phone: v("aP"), code: v("aCode"), new_pin: v("aPin") });
+    if (!r.ok) return err("aErr", r.d.error || "Could not reset the PIN");
+    setTok(r.d.token); await loadProfile(); fillCheckout(); view = "home"; return render();
+  }
+  if (a === "resendCode") {
+    const r = await post({ action: "sendCode", purpose: "signup", phone: v("aP") });
+    return err("aErr", r.ok ? "Code sent." : (r.d.error || "Could not send the code"));
+  }
   if (a === "doSignup") {
-    const r = await post({ action: "signup", name: v("aN"), phone: v("aP"), pin: v("aPin"), phone2: v("aP2"), district: v("aD"), address: v("aA") });
+    // Step 1: when SMS is set up, send a code and wait for it. Step 2: create the account with the code.
+    const row = document.getElementById("aCodeRow");
+    if (row && row.style.display === "none") {
+      if (!v("aN")) return err("aErr", "Enter your name");
+      if (v("aP").replace(/\D/g, "").length < 9) return err("aErr", "Enter a valid phone number");
+      if (!/^\d{4}$/.test(v("aPin"))) return err("aErr", "PIN must be 4 digits");
+      const c = await post({ action: "sendCode", purpose: "signup", phone: v("aP") });
+      if (!c.ok) return err("aErr", c.d.error || "Could not send the code");
+      if (c.d.sms !== false) {
+        row.style.display = "block";
+        const g = document.getElementById("aGo"); if (g) g.textContent = "Verify & create account";
+        return err("aErr", "We sent a 6-digit code by SMS.");
+      }
+    }
+    const r = await post({ action: "signup", name: v("aN"), phone: v("aP"), pin: v("aPin"), code: v("aCode"), phone2: v("aP2"), district: v("aD"), address: v("aA") });
     if (!r.ok) return err("aErr", r.d.error || "Could not create account");
     setTok(r.d.token); await loadProfile(); fillCheckout(); view = "home"; return render();
   }

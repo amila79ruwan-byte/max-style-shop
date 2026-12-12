@@ -56,3 +56,9 @@ Then raise the `?v=` number after `app.min.js` in `public/index.html`, so browse
 ## Money rules (in `functions/api/orders.js`)
 First order 10% off (signed-in customers) · delivery Rs. 350, free from Rs. 7,000 · cash on delivery +Rs. 150 · gift wrap Rs. 200.
 Prices are always read from the database on the server; the browser's prices are never trusted. To change a rule, edit the numbers at the top of `functions/api/orders.js` only: the shop pages read them from `/api/orders?rules=1`, so the totals on screen follow automatically. (Texts typed by hand in `index.html` and `returns.html`, such as "Free delivery on orders over Rs. 7,000", must be updated manually.)
+
+## SMS verification (optional)
+
+Sign-up needs an SMS code and customers can reset a forgotten PIN by SMS when the Notify.lk gateway is set up.
+Add these as **Secrets** in Cloudflare Pages (Settings > Variables and Secrets): `NOTIFYLK_USER_ID`, `NOTIFYLK_API_KEY`, `NOTIFYLK_SENDER_ID`, then redeploy.
+Without them the shop works as before (no code step; PIN reset through WhatsApp). Each code is one SMS, so it costs a little per sign-up/reset; limits: 5 codes per phone per hour, 10 per IP per hour.

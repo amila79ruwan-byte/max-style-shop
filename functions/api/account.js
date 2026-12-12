@@ -1,5 +1,6 @@
 import { hit } from "../_lib/ratelimit.js";
 import { isAdmin } from "../_lib/auth.js";
+import { smsEnabled, sendCode, checkCode } from "../_lib/smscode.js";
 import { TOKEN_MS, issueToken, customerByToken, revokeToken, revokeAllTokens } from "../_lib/token.js";
 // Customer accounts: sign up / sign in with phone + 4-digit PIN, profile, saved addresses, and order history.
 const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
@@ -134,6 +135,34 @@ export async function onRequestPost({ request, env }) {
     return J({ ok: true });
   }
 
+  // SMS code for sign up or for a forgotten PIN. When the SMS gateway is not set up it answers { sms:false } and the pages skip the code step.
+  if (act === "sendCode") {
+    if (!smsEnabled(env)) return J({ ok: true, sms: false });
+    const purpose = b.purpose === "reset" ? "reset" : "signup";
+    const phone = normPhone(b.phone);
+    if (phone.length < 9) return J({ error: "Enter a valid phone number" }, 400);
+    const acct = await env.DB.prepare("SELECT id FROM customers WHERE phone=?").bind(phone).first();
+    if (purpose === "signup" && acct) return J({ error: "This phone number already has an account. Please sign in." }, 409);
+    if (purpose === "reset" && !acct) return J({ ok: true, sms: true });   // same answer as for a real account: nobody can find out who has an account
+    const r = await sendCode(env, purpose, phone, clientIp(request));
+    return r.ok ? J({ ok: true, sms: true }) : J({ error: r.error }, r.status);
+  }
+
+  // Forgotten PIN: new PIN with the SMS code. Wrong codes are limited (5 tries per code).
+  if (act === "resetPin") {
+    if (!smsEnabled(env)) return J({ error: "SMS reset is not available. Please WhatsApp us." }, 400);
+    const phone = normPhone(b.phone), pin = String(b.new_pin || "");
+    if (phone.length < 9) return J({ error: "Enter a valid phone number" }, 400);
+    if (!/^\d{4}$/.test(pin)) return J({ error: "New PIN must be 4 digits" }, 400);
+    if (!(await checkCode(env, "reset", phone, b.code))) return J({ error: "The code is wrong or expired" }, 401);
+    const row = await env.DB.prepare("SELECT id FROM customers WHERE phone=?").bind(phone).first();
+    if (!row) return J({ error: "The code is wrong or expired" }, 401);
+    await env.DB.prepare("UPDATE customers SET pin_hash=? WHERE id=?").bind(await hashPin(env, phone, pin), row.id).run();
+    await revokeAllTokens(env, row.id);
+    await clearFails(env, "phone:" + phone);
+    return J({ ok: true, token: await issueToken(env, row.id) });   // signed in right away
+  }
+
   if (act === "signup" || act === "login") {
     const phone = normPhone(b.phone), pin = String(b.pin || "");
     if (phone.length < 9) return J({ error: "Enter a valid phone number" }, 400);
@@ -151,6 +180,8 @@ export async function onRequestPost({ request, env }) {
       if (!(await hit(env, "signup:" + clientIp(request), 5, 3600000))) return J({ error: "Too many sign-ups from this connection. Please try again later." }, 429);
       const name = String(b.name || "").trim().slice(0, 100);
       if (!name) return J({ error: "Enter your name" }, 400);
+      // With the SMS gateway set up, the phone number must be confirmed with a code first.
+      if (smsEnabled(env) && !(await checkCode(env, "signup", phone, b.code))) return J({ error: "The SMS code is wrong or expired" }, 401);
       await env.DB.prepare(
         "INSERT INTO customers (phone,name,phone2,district,address,pin_hash,created) VALUES (?,?,?,?,?,?,?)"
       ).bind(phone, name, normPhone(b.phone2) || null, DISTRICTS.includes(String(b.district || "")) ? String(b.district) : "", String(b.address || "").trim().slice(0, 500), await hashPin(env, phone, pin), Date.now()).run();
