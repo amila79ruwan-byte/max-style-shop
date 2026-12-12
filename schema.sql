@@ -138,3 +138,10 @@ CREATE TABLE IF NOT EXISTS social_links (k TEXT PRIMARY KEY, url TEXT DEFAULT ''
 
 -- SMS verification codes (hashed, 10 minutes). The code also creates this table by itself if missing.
 CREATE TABLE IF NOT EXISTS sms_codes (k TEXT PRIMARY KEY, code_hash TEXT NOT NULL, exp INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0);
+
+-- Extra admins (also created by themselves on first use): people, login sessions, activity log, fingerprint keys, one-time challenges
+CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, pw_hash TEXT, pw_salt TEXT, blocked INTEGER NOT NULL DEFAULT 0, blocked_until INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, last_login INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS admin_sessions (hash TEXT PRIMARY KEY, admin_id INTEGER NOT NULL, exp INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, admin_id INTEGER NOT NULL, admin_name TEXT NOT NULL, action TEXT NOT NULL, detail TEXT);
+CREATE TABLE IF NOT EXISTS admin_creds (cred_id TEXT PRIMARY KEY, admin_id INTEGER NOT NULL, x TEXT NOT NULL, y TEXT NOT NULL, counter INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_chal (k TEXT PRIMARY KEY, ch TEXT NOT NULL, exp INTEGER NOT NULL);

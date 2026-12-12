@@ -62,3 +62,11 @@ Prices are always read from the database on the server; the browser's prices are
 Sign-up needs an SMS code and customers can reset a forgotten PIN by SMS when the Notify.lk gateway is set up.
 Add these as **Secrets** in Cloudflare Pages (Settings > Variables and Secrets): `NOTIFYLK_USER_ID`, `NOTIFYLK_API_KEY`, `NOTIFYLK_SENDER_ID`, then redeploy.
 Without them the shop works as before (no code step; PIN reset through WhatsApp). Each code is one SMS, so it costs a little per sign-up/reset; limits: 5 codes per phone per hour, 10 per IP per hour.
+
+## Extra admins
+
+The owner (the `ADMIN_PASSWORD` secret) opens Admin > "Admins & my login" and adds an admin with a name and phone number.
+The new admin opens the admin page, taps "New admin or forgot password?", gets an SMS code (needs the SMS setup above) and creates a password (8+ characters).
+After that they log in with phone + password, or with fingerprint (turned on in "Admins & my login" on their phone). They can do everything except manage admins.
+The owner can block an admin (24 hours, 7 days, or until unblocked) or remove them, and sees an activity list (who changed what, when) per admin.
+Changes by admins are kept 6 months. Forgot the password: same SMS flow.

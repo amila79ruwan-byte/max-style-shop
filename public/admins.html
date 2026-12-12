@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admins</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#111;padding:16px;max-width:520px;margin:auto}
+h1{font-size:20px;margin-bottom:12px}h2{font-size:16px;margin-bottom:8px}
+.box{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#555;margin:8px 0 4px}
+input,select,button{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font:inherit;font-size:16px;margin-bottom:6px}
+button{background:#111;color:#f3d27a;border:0;font-weight:700;cursor:pointer;margin-top:8px}
+button.sec{background:#eee;color:#111}button.red{background:#c62828;color:#fff}
+button.sm{width:auto;padding:7px 11px;font-size:13px;margin:4px 4px 0 0}
+.msg{font-size:14px;min-height:20px;margin-top:6px}.ok{color:#1a7f37}.err{color:#c62828}
+.hint{font-size:12px;color:#666;margin-top:4px}
+.row{padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700}
+.t-active{background:#e3f6e8;color:#1a7f37}.t-waiting{background:#fff3d6;color:#8a6200}.t-blocked{background:#fde4e4;color:#c62828}
+.lg{font-size:12px;padding:6px 0;border-bottom:1px solid #eee;word-break:break-word}.lg b{font-size:13px}
+</style>
+</head>
+<body>
+<h1>Admins &amp; my login</h1>
+<a href="/admin.html" style="display:block;margin-bottom:12px;font-size:14px">&larr; Back</a>
+<div id="gate" class="box" style="display:none">Please <a href="/admin.html">log in</a> first.</div>
+
+<div id="owner" style="display:none">
+  <div class="box">
+    <h2>Add an admin</h2>
+    <label>Name</label><input id="an">
+    <label>Phone number</label><input id="ap" inputmode="tel" placeholder="07XXXXXXXX">
+    <div class="hint">After you add, the admin opens the admin page, taps "New admin or forgot password?" and creates a password with an SMS code. They can do everything you can, except manage admins.</div>
+    <button id="add">Add admin</button>
+    <div class="msg" id="amsg"></div>
+  </div>
+  <div class="box"><h2>Admins</h2><div id="list"></div></div>
+  <div class="box"><h2>Activity</h2>
+    <select id="who"><option value="">Everyone</option></select>
+    <div id="log"></div>
+  </div>
+</div>
+
+<div id="mine" class="box" style="display:none">
+  <h2>My password</h2>
+  <label>Current password</label><input id="cp" type="password" autocomplete="current-password">
+  <label>New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password">
+  <button id="chg">Change password</button>
+  <div class="msg" id="cmsg"></div>
+  <h2 style="margin-top:18px">Fingerprint login</h2>
+  <div class="hint" id="fpinfo"></div>
+  <button id="fpon" class="sec">Turn on fingerprint on this phone</button>
+  <button id="fpoff" class="sec" style="display:none">Turn off fingerprint</button>
+  <div class="msg" id="fmsg"></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const pw = sessionStorage.getItem("pw") || "";
+const hdr = () => ({ "content-type": "application/json", "x-admin-password": pw });
+const post = async b => { const r = await fetch("/api/admins", { method: "POST", headers: hdr(), body: JSON.stringify(b) }); return { ok: r.ok, d: await r.json().catch(() => ({})) }; };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = t => t ? new Date(t).toLocaleString("en-GB", { timeZone: "Asia/Colombo" }) : "never";
+const b64u = { enc: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), dec: s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); } };
+let admins = [];
+async function loadList() {
+  const r = await fetch("/api/admins?list=1", { headers: hdr() }); const d = await r.json();
+  admins = d.admins || [];
+  $("#list").innerHTML = admins.length ? admins.map(a => {
+    const blk = a.status === "blocked";
+    return '<div class="row"><b>' + esc(a.name) + '</b> &middot; ' + esc(a.phone) + ' <span class="tag t-' + a.status + '">' + (a.status === "waiting" ? "waiting for password" : a.status) + '</span>'
+      + '<div class="hint">Last login: ' + when(a.last_login) + (blk ? ' &middot; blocked ' + (a.blocked_until ? "until " + when(a.blocked_until) : "until you unblock") : '') + '</div>'
+      + (blk ? '<button class="sm" data-do="unblock" data-id="' + a.id + '">Unblock</button>'
+        : '<button class="sm sec" data-do="block" data-h="24" data-id="' + a.id + '">Block 24 hours</button><button class="sm sec" data-do="block" data-h="168" data-id="' + a.id + '">Block 7 days</button><button class="sm sec" data-do="block" data-h="0" data-id="' + a.id + '">Block until I unblock</button>')
+      + '<button class="sm red" data-do="remove" data-id="' + a.id + '">Remove</button></div>';
+  }).join("") : '<div class="hint">No extra admins yet.</div>';
+  $("#who").innerHTML = '<option value="">Everyone</option><option value="0">Owner</option>' + admins.map(a => '<option value="' + a.id + '">' + esc(a.name) + '</option>').join("");
+}
+async function loadLog() {
+  const v = $("#who").value;
+  const r = await fetch("/api/admins?log=1&limit=150" + (v !== "" ? "&admin=" + v : ""), { headers: hdr() }); const d = await r.json();
+  $("#log").innerHTML = (d.log || []).map(x => '<div class="lg"><b>' + esc(x.admin_name) + '</b> &middot; ' + esc(x.action) + '<br>' + esc(x.detail) + '<br><span style="color:#888">' + when(x.ts) + '</span></div>').join("") || '<div class="hint">Nothing yet.</div>';
+}
+$("#who").onchange = loadLog;
+$("#add").onclick = async () => {
+  const r = await post({ action: "add", name: $("#an").value, phone: $("#ap").value });
+  const m = $("#amsg"); m.className = "msg " + (r.ok ? "ok" : "err"); m.textContent = r.ok ? "Added. Ask them to create their password." : (r.d.error || "Could not add");
+  if (r.ok) { $("#an").value = ""; $("#ap").value = ""; loadList(); loadLog(); }
+};
+$("#list").onclick = async e => {
+  const b = e.target.closest("button[data-do]"); if (!b) return;
+  const a = admins.find(x => String(x.id) === b.dataset.id); if (!a) return;
+  const what = b.dataset.do;
+  if (what === "remove" && !confirm("Remove " + a.name + "? They will not be able to log in any more.")) return;
+  if (what === "block" && !confirm("Block " + a.name + "?")) return;
+  await post({ action: what, id: a.id, hours: Number(b.dataset.h || 0) });
+  loadList(); loadLog();
+};
+async function me() {
+  const r = await fetch("/api/admins?me=1", { headers: hdr() });
+  if (!r.ok) return $("#gate").style.display = "block";
+  const d = await r.json();
+  if (d.role === "super") { $("#owner").style.display = "block"; loadList(); loadLog(); return; }
+  $("#mine").style.display = "block";
+  const have = !!d.fingerprints, here = (() => { try { return !!localStorage.getItem("fpCred"); } catch (e) { return false; } })();
+  $("#fpinfo").textContent = window.PublicKeyCredential ? (have ? "Fingerprint login is on." : "Log in with your fingerprint or phone screen lock instead of typing the password.") : "This phone/browser does not support fingerprint login.";
+  $("#fpon").style.display = window.PublicKeyCredential && !here ? "block" : "none";
+  $("#fpoff").style.display = have || here ? "block" : "none";
+}
+$("#chg").onclick = async () => {
+  const r = await post({ action: "changePassword", current: $("#cp").value, password: $("#np").value });
+  const m = $("#cmsg"); m.className = "msg " + (r.ok ? "ok" : "err");
+  if (r.ok) { sessionStorage.setItem("pw", r.d.token); m.textContent = "Password changed."; $("#cp").value = ""; $("#np").value = ""; setTimeout(() => location.reload(), 800); }
+  else m.textContent = r.d.error || "Could not change";
+};
+$("#fpon").onclick = async () => {
+  const m = $("#fmsg"); m.className = "msg err"; m.textContent = "";
+  try {
+    const c = (await post({ action: "fpBegin" })).d;
+    const cred = await navigator.credentials.create({ publicKey: { challenge: b64u.dec(c.challenge), rp: { name: "Max Style Admin", id: c.rpId }, user: { id: new TextEncoder().encode(c.userId), name: c.name, displayName: c.name }, pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" }, attestation: "none", timeout: 60000 } });
+    const r = await post({ action: "fpFinish", attestationObject: b64u.enc(cred.response.attestationObject), clientDataJSON: b64u.enc(cred.response.clientDataJSON) });
+    if (!r.ok) throw new Error(r.d.error);
+    try { localStorage.setItem("fpCred", r.d.cred); } catch (e) {}
+    m.className = "msg ok"; m.textContent = "Fingerprint turned on for this phone."; me();
+  } catch (e) { m.textContent = "Could not turn on the fingerprint. Make sure a fingerprint or screen lock is set on this phone."; }
+};
+$("#fpoff").onclick = async () => {
+  await post({ action: "fpRemove" }); try { localStorage.removeItem("fpCred"); } catch (e) {}
+  $("#fmsg").className = "msg ok"; $("#fmsg").textContent = "Fingerprint turned off."; me();
+};
+if (!pw) $("#gate").style.display = "block"; else me();
+</script>
+</body>
+</html>

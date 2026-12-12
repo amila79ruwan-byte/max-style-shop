@@ -41,6 +41,7 @@ button{background:#111;color:#f3d27a;border:0;font-weight:700;cursor:pointer;mar
 <script>
 const $ = s => document.querySelector(s);
 let pw = sessionStorage.getItem("pw") || "";
+if(!pw) location.replace("/admin.html");   // sign in there first (owner password, or admin phone + password / fingerprint)
 function show() { $("#login").style.display = "none"; $("#panel").style.display = "block"; }
 async function check() {
   // Check the password with a request that does nothing except verify it.

@@ -20,3 +20,7 @@
   X-Robots-Tag: noindex, nofollow
 /pinreset.html
   X-Robots-Tag: noindex, nofollow
+/admins.html
+  X-Robots-Tag: noindex, nofollow
+/adminjoin.html
+  X-Robots-Tag: noindex, nofollow

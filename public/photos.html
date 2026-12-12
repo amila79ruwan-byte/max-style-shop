@@ -45,6 +45,7 @@ button.del{background:#c62828;color:#fff;width:auto;padding:6px 10px;margin:0;fo
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let pw=sessionStorage.getItem("pw")||"", products=[];
+if(!pw) location.replace("/admin.html");   // sign in there first (owner password, or admin phone + password / fingerprint)
 const hdr=()=>({"content-type":"application/json","x-admin-password":pw});
 
 // Fits a photo into an exact 3:4 picture (720 x 960). The whole photo is kept (nothing is cut off); the empty space is

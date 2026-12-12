@@ -37,6 +37,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATUSES=[["received","Received"],["confirmed","Confirmed"],["packed","Packed"],["out","Out for delivery"],["delivered","Delivered"],["cancelled","Cancelled"]];
 let pw=sessionStorage.getItem("pw")||"";
+if(!pw) location.replace("/admin.html");   // sign in there first (owner password, or admin phone + password / fingerprint)
 const hdr=()=>({"content-type":"application/json","x-admin-password":pw});
 const waNum=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="94"+d.slice(1);return d;};
 const money=n=>Number(n).toLocaleString("en-US");
