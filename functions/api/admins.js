@@ -1,6 +1,7 @@
 // Extra admins: owner adds/removes/blocks them and reads their activity; they create a password with an SMS code, sign in with phone + password
 // or fingerprint, change their password. Roles come from the x-admin-role header that functions/_middleware.js sets (and always strips from clients).
 import { smsEnabled, sendCode, checkCode } from "../_lib/smscode.js";
+import { smsDiagnose } from "../_lib/sms.js";
 import { hit } from "../_lib/ratelimit.js";
 import { ensureAdminTables, makePw, checkPw, goodPw, isBlocked, issueSession, killSessions, logAction, normPhone } from "../_lib/admins.js";
 import { verifyRegistration, verifyAssertion, b64u } from "../_lib/webauthn.js";
@@ -134,6 +135,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   // ---- owner only ----
+  if (act === "smsTest") return J(await smsDiagnose(env, canon(b.phone)));   // sends one test SMS and shows the gateway answer
   if (act === "add") {
     const name = String(b.name || "").trim().slice(0, 60), phone = canon(b.phone);
     if (!name || !phone) return J({ error: "Enter the name and a valid phone number" }, 400);

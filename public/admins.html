@@ -38,6 +38,11 @@ button.sm{width:auto;padding:7px 11px;font-size:13px;margin:4px 4px 0 0}
     <div class="msg" id="amsg"></div>
   </div>
   <div class="box"><h2>Admins</h2><div id="list"></div></div>
+  <div class="box"><h2>SMS test</h2>
+    <input id="tp" inputmode="tel" placeholder="Your phone, 07XXXXXXXX">
+    <button id="tsms" class="sec">Send a test SMS</button>
+    <pre id="tout" style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin-top:6px"></pre>
+  </div>
   <div class="box"><h2>Activity</h2>
     <select id="who"><option value="">Everyone</option></select>
     <div id="log"></div>
@@ -87,6 +92,7 @@ async function loadLog() {
   $("#log").innerHTML = (d.log || []).map(x => '<div class="lg"><b>' + esc(x.admin_name) + '</b> &middot; ' + esc(x.action) + '<br>' + esc(x.detail) + '<br><span style="color:#888">' + when(x.ts) + '</span></div>').join("") || '<div class="hint">Nothing yet.</div>';
 }
 $("#who").onchange = loadLog;
+$("#tsms").onclick = async () => { $("#tout").textContent = "Sending..."; const r = await post({ action: "smsTest", phone: $("#tp").value }); $("#tout").textContent = JSON.stringify(r.d, null, 1); };
 $("#add").onclick = async () => {
   const r = await post({ action: "add", name: $("#an").value, phone: $("#ap").value });
   const m = $("#amsg"); m.className = "msg " + (r.ok ? "ok" : "err"); m.textContent = r.ok ? "Added. Ask them to create their password." : (r.d.error || "Could not add");
