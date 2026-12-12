@@ -284,6 +284,7 @@ body{padding-bottom:88px}
     <button id="gBanners" style="padding:18px;font-size:18px;margin-bottom:12px">Banners</button>
     <button id="gPay" style="padding:18px;font-size:18px;margin-bottom:12px">Payment methods</button>
     <button id="gPin" style="padding:18px;font-size:18px;margin-bottom:12px">Reset customer PIN</button>
+    <button id="gSlips" class="sec" style="padding:14px;font-size:15px;margin-bottom:12px">Move old slip photos to R2</button>
     <button id="gAdm" style="padding:18px;font-size:18px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-5px;margin-right:6px"><path d="M12 11v3a6 6 0 0 1-1.2 3.6"/><path d="M8.5 14.5v-2.5a3.5 3.5 0 0 1 7 0v1.2c0 2.3-.6 4.6-1.8 6.5"/><path d="M5.3 17c.5-1.5.7-3.1.7-4.7a6 6 0 0 1 12 0c0 1.4-.1 2.8-.4 4.1"/><path d="M3.5 9.5A9 9 0 0 1 20.5 9"/><path d="M19 15.2c-.2 1.5-.6 3-1.2 4.4"/><path d="M8.2 19.7c.5-.9.9-1.8 1.1-2.8"/></svg>Admins &amp; my login (fingerprint)</button>
   </div>
 
@@ -1260,6 +1261,19 @@ $("#gStats").onclick=()=>showView("stats");
 $("#gBanners").onclick=()=>showView("banners");
 $("#gPay").onclick=()=>{location.href="/paymethods.html";};
 $("#gPin").onclick=()=>{location.href="/pinreset.html";};
+$("#gSlips").onclick=async()=>{
+  const b=$("#gSlips");b.disabled=true;let moved=0;
+  try{
+    for(let i=0;i<200;i++){
+      const r=await fetch("/api/slip?migrate=1",{method:"POST",headers:hdr()});const d=await r.json().catch(()=>({}));
+      if(!r.ok){b.textContent=d.error||"Failed";b.disabled=false;return;}
+      moved+=d.moved||0;b.textContent="Moving... "+moved+" done, "+d.remaining+" left";
+      if(!d.remaining||!d.moved)break;
+    }
+    b.textContent="Done: "+moved+" slip photos moved to R2";
+  }catch(e){b.textContent="Failed. Try again.";}
+  b.disabled=false;
+};
 $("#gAdm").onclick=()=>{location.href="/admins.html";};
 $(".bnav").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
