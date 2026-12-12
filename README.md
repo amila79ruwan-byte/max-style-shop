@@ -50,6 +50,3 @@ Then raise the `?v=` number after `app.min.js` in `public/index.html`, so browse
 ## Money rules (in `functions/api/orders.js`)
 First order 10% off (signed-in customers) · delivery Rs. 350, free from Rs. 7,000 · cash on delivery +Rs. 150 · gift wrap Rs. 200.
 Prices are always read from the database on the server; the browser's prices are never trusted. If you change a rule, also change the matching numbers in `public/shop2.js` and `public/shop4.js` (they only show the total on screen).
-
-## Not used (safe to delete)
-`public/app.js` (old version, not loaded by `index.html`) and `public/styles.css` (identical copy of `shop.css`).
