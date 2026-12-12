@@ -60,7 +60,7 @@ Prices are always read from the database on the server; the browser's prices are
 ## SMS verification (optional)
 
 Sign-up needs an SMS code and customers can reset a forgotten PIN by SMS when the Notify.lk gateway is set up.
-Add these as **Secrets** in Cloudflare Pages (Settings > Variables and Secrets): `NOTIFYLK_USER_ID`, `NOTIFYLK_API_KEY`, `NOTIFYLK_SENDER_ID`, then redeploy.
+Text.lk: add `TEXTLK_API_TOKEN` (Secret; Text.lk dashboard > Developers) and `TEXTLK_SENDER_ID` (Text, your approved sender name; the demo one is `TextLKDemo`) in Cloudflare Pages (Settings > Variables and Secrets), then redeploy. Notify.lk still works with `NOTIFYLK_USER_ID`, `NOTIFYLK_API_KEY`, `NOTIFYLK_SENDER_ID`.
 Without them the shop works as before (no code step; PIN reset through WhatsApp). Each code is one SMS, so it costs a little per sign-up/reset; limits: 5 codes per phone per hour, 10 per IP per hour.
 
 ## Extra admins
