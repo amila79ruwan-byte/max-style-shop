@@ -115,6 +115,8 @@ function detailCap(p){
   return n<1?1:n;
 }
 // Label for the size row, by category (phone accessories have models, bed sheets have bed sizes).
+// Only a hex code (#abc / #aabbcc) or a plain colour name may go into a style attribute.
+function safeColor(v){v=String(v||"").trim();return /^#[0-9a-f]{3,8}$/i.test(v)||/^[a-z]{3,20}$/i.test(v)?v:"#ccc";}
 function szl(p){return p.cat==="phone"?"Model":p.cat==="bedsheets"?"Bed size":"Size";}
 function stockNote(p){
   const done=(!p.colorList.length||dColor)&&(!p.sizes.length||dSize);
@@ -162,7 +164,7 @@ function renderDetail(){
     +(p.desc?'<div class="pm-desc">'+esc(p.desc)+'</div>':'')
     +(p.colorList.length
       ?'<div class="pm-lbl">Color'+(dColor?': '+esc(dColor):'')+'</div><div class="pm-opts">'
-        +p.colorList.map(c=>'<button class="pm-opt'+(dColor===c.name?' on':'')+'" data-kind="color" data-val="'+esc(c.name)+'"'+(vLeft(p,dSize,c.name)<=0?' disabled':'')+'><i class="pm-dot" style="background:'+esc(c.hex)+'"></i>'+esc(c.name)+'</button>').join("")+'</div>'
+        +p.colorList.map(c=>'<button class="pm-opt'+(dColor===c.name?' on':'')+'" data-kind="color" data-val="'+esc(c.name)+'"'+(vLeft(p,dSize,c.name)<=0?' disabled':'')+'><i class="pm-dot" style="background:'+safeColor(c.hex)+'"></i>'+esc(c.name)+'</button>').join("")+'</div>'
       :'')
     +(p.sizes.length
       ?'<div class="pm-lbl">'+szl(p)+(dSize?': '+esc(dSize):'')+'</div><div class="pm-opts">'

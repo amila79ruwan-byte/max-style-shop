@@ -858,7 +858,7 @@ function orderCard(o){
       <div class="muted">${esc(o.address)}</div>
       <div style="margin:6px 0"><span style="display:inline-block;background:${(o.payment||"cod")==="cod"?"#eee":"#fdf5d8"};border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600">${esc(payLine(o))}</span></div>
       ${giftHtml(o)}
-      <ul>${o.items.map(i=>{const c=itemCode(i);return `<li>${c?'<span class="icode">'+c+'</span>':''}${esc(i.name)}${i.size?" ("+esc(i.size)+")":""}${i.color?" ["+esc(i.color)+"]":""} x${i.qty}</li>`;}).join("")}</ul>
+      <ul>${o.items.map(i=>{const c=itemCode(i);return `<li>${c?'<span class="icode">'+c+'</span>':''}${esc(i.name)}${i.size?" ("+esc(i.size)+")":""}${i.color?" ["+esc(i.color)+"]":""} x${Number(i.qty)||0}</li>`;}).join("")}</ul>
       <a class="wa" href="https://wa.me/${waNum(o.phone1)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp customer</a>
       ${Number(o.slips)>0?`<button class="sec" style="margin-top:8px;border-color:#c9961a;background:#fdf5d8" onclick="viewSlip(${o.id})">📎 View slip (${Number(o.slips)})</button>`:""}
       ${(o.payment||"cod")!=="cod"&&o.pay_state!=="paid"?`<button class="sec" style="margin-top:8px" onclick="markPaid(${o.id})">Slip ආවා ✓ · Mark as paid</button>`:""}
@@ -1076,7 +1076,7 @@ $("#sreload").onclick=loadStats;
 // Customer bill for one order (opens in a new tab, then Print)
 function printBill(id,autoPrint){
   const o=ORD[id];if(!o)return;
-  const rows=o.items.map(i=>`<tr><td>${esc(i.name)}${i.size?" ("+esc(i.size)+")":""}${i.color?"<br><small>"+esc(i.color)+"</small>":""}</td><td>${i.qty}</td><td style="text-align:right">${i.price?"Rs. "+money(i.price*i.qty):""}</td></tr>`).join("");
+  const rows=o.items.map(i=>`<tr><td>${esc(i.name)}${i.size?" ("+esc(i.size)+")":""}${i.color?"<br><small>"+esc(i.color)+"</small>":""}</td><td>${Number(i.qty)||0}</td><td style="text-align:right">${i.price?"Rs. "+money(i.price*i.qty):""}</td></tr>`).join("");
   const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${esc(o.code)}</title><style>body{font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:20px;color:#111}h1{font-size:20px;margin:0}.sub{color:#666;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}td,th{padding:6px 0;border-bottom:1px solid #eee;text-align:left}.tot{font-size:18px;font-weight:700;text-align:right;margin-top:10px}.btn{margin-top:20px;padding:12px;width:100%;background:#111;color:#f3d27a;border:0;border-radius:8px;font-weight:700;font-size:16px}@media print{.btn{display:none}}</style></head><body>
 <h1>Max Style</h1><div class="sub">Style without limits · 0722555929</div>
 <p style="margin-top:14px"><b>Bill: ${esc(o.code)}</b><br><span class="sub">${esc(dt(o.created))}</span><br><span class="sub">Delivery within 5 working days, by ${esc(deliveryText(o.created))}</span></p>

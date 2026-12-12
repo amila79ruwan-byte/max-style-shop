@@ -50,7 +50,7 @@ async function check(){
   $("#steps").innerHTML=d.status==="cancelled"
     ?'<li class="done">Cancelled</li>'
     :STEPS.map((s,i)=>'<li class="'+(i<=idx?"done":"")+'">'+s[1]+"</li>").join("");
-  $("#items").innerHTML=d.items.map(i=>"<li>"+esc(i.name)+(i.size?" ("+esc(i.size)+")":"")+" x"+i.qty+"</li>").join("");
+  $("#items").innerHTML=d.items.map(i=>"<li>"+esc(i.name)+(i.size?" ("+esc(i.size)+")":"")+" x"+(Number(i.qty)||0)+"</li>").join("");
   $("#total").textContent="Total: Rs. "+money(d.total);
   $("#result").style.display="block";
 }

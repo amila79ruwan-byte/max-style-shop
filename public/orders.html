@@ -80,7 +80,7 @@ async function load(){
       <div class="muted">${esc(o.address)}</div>
       <div style="margin:6px 0"><span style="display:inline-block;background:${(o.payment||"cod")==="cod"?"#eee":"#fdf5d8"};border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600">${esc(payLine(o))}</span></div>
       ${giftHtml(o)}
-      <ul class="items">${o.items.map(i=>`<li>${esc(i.name)}${i.size?" ("+esc(i.size)+")":""}${i.color?" ["+esc(i.color)+"]":""} x${i.qty}</li>`).join("")}</ul>
+      <ul class="items">${o.items.map(i=>`<li>${esc(i.name)}${i.size?" ("+esc(i.size)+")":""}${i.color?" ["+esc(i.color)+"]":""} x${Number(i.qty)||0}</li>`).join("")}</ul>
       <div class="row"><b>Rs. ${money(o.total)}</b>
         <select onchange="setStatus(${o.id},this.value)">${STATUSES.map(([v,l])=>`<option value="${v}" ${o.status===v?"selected":""}>${l}</option>`).join("")}</select>
       </div>

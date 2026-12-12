@@ -114,8 +114,8 @@ function showOrderDone(b,text){
     +'<p style="font-size:16px">Your order code: <b>'+esc(b.code)+'</b></p>'
     +'<p style="color:#444;margin-top:10px">Delivery within 5 working days,<br>expected by <b>'+esc(deliveryText(b.created))+'</b></p>'
     +'<div style="margin:26px auto 0;display:grid;gap:10px;max-width:320px">'
-    +'<button onclick="viewBillByCode(\''+esc(b.code)+'\')" style="padding:13px;background:#111;color:#f3d27a;border:0;border-radius:8px;font-weight:700;font-size:16px">View bill</button>'
-    +'<button onclick="downloadBillByCode(\''+esc(b.code)+'\')" style="padding:13px;border:1px solid #111;background:#fff;color:#111;border-radius:8px;font-weight:700;font-size:16px">Download bill</button>'
+    +'<button onclick="viewBillByCode(\''+jsCode(b.code)+'\')" style="padding:13px;background:#111;color:#f3d27a;border:0;border-radius:8px;font-weight:700;font-size:16px">View bill</button>'
+    +'<button onclick="downloadBillByCode(\''+jsCode(b.code)+'\')" style="padding:13px;border:1px solid #111;background:#fff;color:#111;border-radius:8px;font-weight:700;font-size:16px">Download bill</button>'
     +'<a href="https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener" style="padding:13px;border-radius:8px;background:#25d366;color:#fff;font-weight:700;text-decoration:none;font-size:16px">Send to WhatsApp</a>'
     +'<button onclick="closeOrderDone()" style="padding:13px;border:0;background:#eee;color:#111;border-radius:8px;font-weight:700;font-size:16px">Back to main page</button>'
     +'</div>';
@@ -125,6 +125,8 @@ function showOrderDone(b,text){
   else history.pushState({v:"ok"},"");
   window.scrollTo(0,0);
 }
+// Order codes are only letters, digits and '-' (MS-1001); anything else is removed before it goes into an onclick.
+function jsCode(c){return String(c||"").replace(/[^A-Za-z0-9-]/g,"");}
 function closeOrderDone(){
   const b=$("#okModal");if(b)b.remove();
   if(curV()==="ok"){history.back();}
@@ -147,7 +149,7 @@ function deliveryText(created){
   return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Colombo"});
 }
 function billHtml(b){
-  const rows=b.items.map(i=>'<tr><td>'+esc(i.name)+(i.size?' ('+esc(i.size)+')':'')+(i.color?'<br><small>'+esc(i.color)+'</small>':'')+'</td><td>'+i.qty+'</td><td style="text-align:right">Rs. '+fmt(i.amount)+'</td></tr>').join("");
+  const rows=b.items.map(i=>'<tr><td>'+esc(i.name)+(i.size?' ('+esc(i.size)+')':'')+(i.color?'<br><small>'+esc(i.color)+'</small>':'')+'</td><td>'+(Number(i.qty)||0)+'</td><td style="text-align:right">Rs. '+fmt(i.amount)+'</td></tr>').join("");
   const when=new Date(b.created).toLocaleString("en-GB",{timeZone:"Asia/Colombo"});
   const r=(l,v,c)=>'<div class="r"'+(c?' style="color:'+c+'"':'')+'><span>'+l+'</span><span>'+v+'</span></div>';
   const sum=(b.subtotal!==undefined
@@ -186,7 +188,7 @@ function openMyOrders(){
   const list=loadMyOrders();
   box.innerHTML='<button class="sec" onclick="closeMyOrders()" style="width:auto;padding:10px 14px;margin-bottom:12px">← Back</button>'
     +'<h2 style="font-size:20px;margin-bottom:10px">My orders</h2>'
-    +(list.length?list.map(b=>'<div style="border-bottom:1px solid #eee;padding:10px 0"><b>'+esc(b.code)+'</b> · Rs. '+fmt(b.total)+'<br><small style="color:#666">'+esc(new Date(b.created).toLocaleString("en-GB",{timeZone:"Asia/Colombo"}))+'</small><br><small style="color:#666">Delivery within 5 working days, by '+esc(deliveryText(b.created))+'</small><br><button onclick="viewBillByCode(\''+esc(b.code)+'\')" style="margin-top:6px;margin-right:6px;padding:8px 12px;border:1px solid #111;background:#111;color:#f3d27a;border-radius:6px;font-weight:700">View bill</button><button onclick="downloadBillByCode(\''+esc(b.code)+'\')" style="margin-top:6px;padding:8px 12px;border:1px solid #111;background:#fff;color:#111;border-radius:6px;font-weight:700">Download bill</button></div>').join(""):'<p style="color:#666">No orders on this phone yet.</p>');
+    +(list.length?list.map(b=>'<div style="border-bottom:1px solid #eee;padding:10px 0"><b>'+esc(b.code)+'</b> · Rs. '+fmt(b.total)+'<br><small style="color:#666">'+esc(new Date(b.created).toLocaleString("en-GB",{timeZone:"Asia/Colombo"}))+'</small><br><small style="color:#666">Delivery within 5 working days, by '+esc(deliveryText(b.created))+'</small><br><button onclick="viewBillByCode(\''+jsCode(b.code)+'\')" style="margin-top:6px;margin-right:6px;padding:8px 12px;border:1px solid #111;background:#111;color:#f3d27a;border-radius:6px;font-weight:700">View bill</button><button onclick="downloadBillByCode(\''+jsCode(b.code)+'\')" style="margin-top:6px;padding:8px 12px;border:1px solid #111;background:#fff;color:#111;border-radius:6px;font-weight:700">Download bill</button></div>').join(""):'<p style="color:#666">No orders on this phone yet.</p>');
 }
 function closeMyOrders(){
   if(curV()==="mo"){history.back();}else{removeMyOrders();}
