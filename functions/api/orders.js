@@ -22,6 +22,8 @@ const FREE_DELIVERY_FROM = 7000; // free delivery when the items total (after di
 const DELIVERY_FEE = 350;        // courier delivery
 const COD_FEE = 150;             // extra fee for cash on delivery
 const GIFT_WRAP_FEE = 200;       // optional gift wrapping
+// The same numbers are sent to the shop pages (GET /api/orders?rules=1), so the totals shown on screen always match this file.
+const RULES = { first: FIRST_ORDER_PCT, freeFrom: FREE_DELIVERY_FROM, delivery: DELIVERY_FEE, cod: COD_FEE, wrap: GIFT_WRAP_FEE };
 
 
 // New-order alert to the shop owner on Telegram. Only active when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set
@@ -218,6 +220,7 @@ export async function onRequestPost(context) {
 // Public: customer checks status with an order code. Admin (with password): full list, or ?stats=1 for statistics.
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams;
+  if (q.has("rules")) return J(RULES);   // public: the price rules above
   if (q.has("turnstile")) return J({ sitekey: env.TURNSTILE_SITEKEY || "" });   // public key for the checkout page ("" = check is off)
   await expireUnpaid(env);
   // Public: is this signed-in customer eligible for the first order discount? (returns only true/false)

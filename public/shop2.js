@@ -21,28 +21,35 @@ $$("[data-circ]").forEach(e=>e.addEventListener("click",()=>{
   if(c==="dresses")openDressSheet();else if(c==="flash")setCat("offers");else setCat(c);
 }));
 
+// Price rules. These are the defaults; the real numbers come from the server (functions/api/orders.js) as soon as the page loads, so there is only ONE place to change them.
+const RULES={first:10,freeFrom:7000,delivery:350,cod:150,wrap:200};
+fetch("/api/orders?rules=1").then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||typeof d!=="object")return;
+  for(const k of Object.keys(RULES)){const n=Number(d[k]);if(Number.isFinite(n)&&n>=0)RULES[k]=n;}
+  if(typeof updateSummary==="function")updateSummary();
+}).catch(()=>{});
 let firstFlag=null,firstFor="";
 function calcTotals(){
   const sub=keys().reduce((s,k)=>{const p=prodOf(k);return s+(p?p.price*cart[k]:0);},0);
   if(!sub)return {sub:0,disc:0,after:0,del:0,cod:0,total:0};
-  const disc=(getTok()&&firstFlag===true)?Math.round(sub*0.10):0;
+  const disc=(getTok()&&firstFlag===true)?Math.round(sub*RULES.first/100):0;
   const after=sub-disc;
-  const del=after>=7000?0:350;
-  const cod=150;
+  const del=after>=RULES.freeFrom?0:RULES.delivery;
+  const cod=RULES.cod;
   return {sub,disc,after,del,cod,total:after+del+cod};
 }
 function updateSummary(){
   const t=calcTotals();
   const row=(l,v,extra)=>'<div style="display:flex;justify-content:space-between;margin:4px 0'+(extra||'')+'"><span>'+l+'</span><span>'+v+'</span></div>';
   const html=row("Items","Rs. "+fmt(t.sub))
-    +(t.disc?row("First order discount (10%)","- Rs. "+fmt(t.disc),";color:#1a7f37"):"")
+    +(t.disc?row("First order discount ("+RULES.first+"%)","- Rs. "+fmt(t.disc),";color:#1a7f37"):"")
     +row("Delivery",!t.sub?"Rs. 0":t.del?"Rs. "+fmt(t.del):"Free")
     +row("Cash on delivery fee","Rs. "+fmt(t.cod))
     +'<div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid #eee;margin-top:6px;padding-top:6px"><span>Total</span><span>Rs. '+fmt(t.total)+'</span></div>';
   const box=$("#sumBox");if(box)box.innerHTML=html;
   const cs=$("#cartSum");if(cs)cs.innerHTML=html;
   const t2=$("#total2");if(t2)t2.textContent=fmt(t.total);
-  const note=!getTok()?"Sign in to get 10% off your first order":(firstFlag===true?"10% first order discount applied ✓":"");
+  const note=!getTok()?"Sign in to get "+RULES.first+"% off your first order":(firstFlag===true?RULES.first+"% first order discount applied ✓":"");
   $$(".firstNote").forEach(n=>{n.textContent=note;n.style.display=note?"block":"none";n.style.color=getTok()?"#1a7f37":"#8a6a1f";});
 }
 function checkFirst(){
@@ -154,7 +161,7 @@ function billHtml(b){
   const r=(l,v,c)=>'<div class="r"'+(c?' style="color:'+c+'"':'')+'><span>'+l+'</span><span>'+v+'</span></div>';
   const sum=(b.subtotal!==undefined
       ?r("Items","Rs. "+fmt(b.subtotal))
-        +(b.discount?r("First order discount (10%)","- Rs. "+fmt(b.discount),"#1a7f37"):"")
+        +(b.discount?r("First order discount ("+RULES.first+"%)","- Rs. "+fmt(b.discount),"#1a7f37"):"")
         +r("Delivery",b.delivery?"Rs. "+fmt(b.delivery):"Free")
         +(b.codFee?r("Cash on delivery fee","Rs. "+fmt(b.codFee)):"")
         +(b.giftWrap?r("Gift wrapping","Rs. "+fmt(b.giftWrap)):"")

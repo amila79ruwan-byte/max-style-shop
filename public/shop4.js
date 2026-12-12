@@ -1,5 +1,4 @@
 // ---- Checkout logic: gift + payment state, totals, gift box on the address page, placing the order. shop5.js adds the payment page ----
-const ckWrap=200,ckCod=150;
 let ckPays=[];
 const ck={gift:false,wrap:false,hide:false,pay:"cod",pm:0};
 const ckGiftIco='<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M12 8v13M5 13v8h14v-8M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/></svg>';
@@ -8,11 +7,11 @@ const ckGiftIco='<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="5
 function calcTotals(){
   const sub=keys().reduce((s,k)=>{const p=prodOf(k);return s+(p?p.price*cart[k]:0);},0);
   if(!sub)return {sub:0,disc:0,after:0,del:0,cod:0,wrap:0,total:0};
-  const disc=(getTok()&&firstFlag===true)?Math.round(sub*0.10):0;
+  const disc=(getTok()&&firstFlag===true)?Math.round(sub*RULES.first/100):0;
   const after=sub-disc;
-  const del=after>=7000?0:350;
-  const cod=ck.pay==="cod"&&!ck.gift?ckCod:0;
-  const wrap=ck.gift&&ck.wrap?ckWrap:0;
+  const del=after>=RULES.freeFrom?0:RULES.delivery;
+  const cod=ck.pay==="cod"&&!ck.gift?RULES.cod:0;
+  const wrap=ck.gift&&ck.wrap?RULES.wrap:0;
   return {sub,disc,after,del,cod,wrap,total:after+del+cod+wrap};
 }
 function updateSummary(){
@@ -22,19 +21,20 @@ function updateSummary(){
   const build=withCod=>{
     const cod=withCod?t.cod:0;
     return row("Items","Rs. "+fmt(t.sub))
-    +(t.disc?row("First order discount (10%)","- Rs. "+fmt(t.disc),";color:#1a7f37"):"")
+    +(t.disc?row("First order discount ("+RULES.first+"%)","- Rs. "+fmt(t.disc),";color:#1a7f37"):"")
     +row("Delivery",!t.sub?"Rs. 0":t.del?"Rs. "+fmt(t.del):"Free")
     +(cod?row("Cash on delivery fee","Rs. "+fmt(cod)):"")
     +(t.wrap?row("Gift wrapping","Rs. "+fmt(t.wrap)):"")
     +'<div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid #eee;margin-top:6px;padding-top:6px"><span>Total</span><span>Rs. '+fmt(t.total-t.cod+cod)+'</span></div>'
-    +(withCod||!t.sub?'':'<div style="font-size:12px;color:#777;margin-top:6px">+ Rs. '+fmt(ckCod)+' only if you choose cash on delivery (you pick the payment method on the next page).</div>');
+    +(withCod||!t.sub?'':'<div style="font-size:12px;color:#777;margin-top:6px">+ Rs. '+fmt(RULES.cod)+' only if you choose cash on delivery (you pick the payment method on the next page).</div>');
   };
   // #sumBox is on the address page (step 1, payment not chosen yet) and is moved into the payment page (step 2).
   // The cash on delivery fee is added only once the customer is on the payment page.
   const box=$("#sumBox");if(box)box.innerHTML=build(!!box.closest("#ckPage"));
   const cs=$("#cartSum");if(cs)cs.innerHTML=build(false);
   const t2=$("#total2");if(t2)t2.textContent=fmt(t.total);
-  const note=!getTok()?"Sign in to get 10% off your first order":(firstFlag===true?"10% first order discount applied ✓":"");
+  $$(".wrapAmt").forEach(n=>{n.textContent=fmt(RULES.wrap);});
+  const note=!getTok()?"Sign in to get "+RULES.first+"% off your first order":(firstFlag===true?RULES.first+"% first order discount applied ✓":"");
   $$(".firstNote").forEach(n=>{n.textContent=note;n.style.display=note?"block":"none";n.style.color=getTok()?"#1a7f37":"#8a6a1f";});
   if(typeof ckBar==="function")ckBar(t);
 }
@@ -63,7 +63,7 @@ function buildGift(){
     +'<input id="ckSp" placeholder="Your phone (sender) · ඔබේ දුරකථන අංකය" inputmode="tel">'
     +'<textarea id="ckMsg" rows="3" maxlength="300" placeholder="Gift message / greeting · සුබපැතුම / පණිවිඩය"></textarea>'
     +'<label class="ckl"><input type="checkbox" id="ckH"> Hide my name from the receiver · මගේ නම සඟවන්න</label>'
-    +'<label class="ckl"><input type="checkbox" id="ckW"> Gift wrap +Rs. 200 · Gift wrap (රු. 200)</label>';
+    +'<label class="ckl"><input type="checkbox" id="ckW"> Gift wrap +Rs. <span class="wrapAmt">200</span> · Gift wrap (රු. <span class="wrapAmt">200</span>)</label>';
   addr.after(g);
   $("#ckG").onchange=e=>{
     ck.gift=e.target.checked;

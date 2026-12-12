@@ -15,8 +15,20 @@ CREATE TABLE IF NOT EXISTS products (
   feat_order INTEGER DEFAULT 0,       -- home slider position 1-15, 0 = hidden
   offer INTEGER DEFAULT 0,
   old_price INTEGER DEFAULT 0,        -- price before the offer (shown crossed out); 0 = none
+  is_new INTEGER DEFAULT 0,           -- 1 = show the NEW label / list in New Arrivals
   updated INTEGER DEFAULT 0
 );
+
+-- Stock per size + colour. When a product has rows here, they are the real stock and products.stock holds their total.
+CREATE TABLE IF NOT EXISTS product_variants (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL,
+  size TEXT NOT NULL DEFAULT '',
+  color TEXT NOT NULL DEFAULT '',
+  stock INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(product_id,size,color)
+);
+CREATE INDEX IF NOT EXISTS idx_variants_product ON product_variants(product_id);
 
 CREATE TABLE IF NOT EXISTS product_photos (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -118,3 +130,8 @@ CREATE TABLE IF NOT EXISTS order_slips (
   created INTEGER DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_slips_order ON order_slips(order_id);
+
+-- Home page: category circles order, circle photos, social media links (the code also creates these by itself if missing).
+CREATE TABLE IF NOT EXISTS catbar (k TEXT PRIMARY KEY, pos INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS circle_photos (k TEXT PRIMARY KEY, image TEXT NOT NULL, updated INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS social_links (k TEXT PRIMARY KEY, url TEXT DEFAULT '', active INTEGER DEFAULT 1);
