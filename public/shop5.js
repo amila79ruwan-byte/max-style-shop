@@ -68,7 +68,7 @@ function ckFillRev(){
 function renderPays(){
   const box=$("#ckPays");if(!box)return;
   const rows=[];
-  if(!ck.gift)rows.push({v:"cod",pm:0,t:"Cash on delivery · අත්පිට ගෙවීම",s:"Pay when it arrives · බඩු ලැබෙද්දී ගෙවන්න (+Rs. "+ckCod+")",d:""});
+  if(!ck.gift)rows.push({v:"cod",pm:0,t:"Cash on delivery · අත්පිට ගෙවීම",s:"Pay when it arrives · බඩු ලැබෙද්දී ගෙවන්න (+Rs. "+RULES.cod+")",d:""});
   ckPays.forEach(m=>rows.push({v:m.type,pm:m.id,t:m.title,s:ckType[m.type]||"",d:m.details||""}));
   if(!rows.some(r=>r.v===ck.pay&&r.pm===ck.pm)){ck.pay=rows.length?rows[0].v:"";ck.pm=rows.length?rows[0].pm:0;}
   box.innerHTML=rows.map(r=>{
