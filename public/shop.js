@@ -199,6 +199,7 @@ function card(p){
 }
 function renderGrid(){
   const g=$("#grid");
+  document.body.classList.toggle("loading",status==="loading");   // footer stays hidden while products load (otherwise it jumps up under "Loading…")
   if(status==="loading"){g.innerHTML='<p class="empty">Loading…</p>';return;}
   if(status==="error"){g.innerHTML='<p class="empty">Could not load products. Please refresh.</p>';return;}
   // NEW label + New Arrivals = the products ticked "NEW" in the admin (before that column exists: the 12 newest)
