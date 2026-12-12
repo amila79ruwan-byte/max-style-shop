@@ -54,6 +54,8 @@ export async function adminBySession(env, given) {
   if (!given || !given.startsWith("T:")) return null;
   await ensureAdminTables(env);
   const h = await sha256hex(given.slice(2));
+  // admin_id 0 = the owner (signed in with fingerprint)
+  if (await env.DB.prepare("SELECT 1 x FROM admin_sessions WHERE hash=? AND admin_id=0 AND exp>?").bind(h, Date.now()).first()) return { id: 0, name: "Owner", owner: true };
   return await env.DB.prepare("SELECT a.id,a.name,a.phone,a.blocked,a.blocked_until FROM admin_sessions s JOIN admins a ON a.id=s.admin_id WHERE s.hash=? AND s.exp>?")
     .bind(h, Date.now()).first().then(r => (r && !isBlocked(r) ? r : null));
 }

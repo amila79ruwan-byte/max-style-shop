@@ -45,11 +45,13 @@ button.sm{width:auto;padding:7px 11px;font-size:13px;margin:4px 4px 0 0}
 </div>
 
 <div id="mine" class="box" style="display:none">
+  <div id="pwbox">
   <h2>My password</h2>
   <label>Current password</label><input id="cp" type="password" autocomplete="current-password">
   <label>New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password">
   <button id="chg">Change password</button>
   <div class="msg" id="cmsg"></div>
+  </div>
   <h2 style="margin-top:18px">Fingerprint login</h2>
   <div class="hint" id="fpinfo"></div>
   <button id="fpon" class="sec">Turn on fingerprint on this phone</button>
@@ -103,7 +105,7 @@ async function me() {
   const r = await fetch("/api/admins?me=1", { headers: hdr() });
   if (!r.ok) return $("#gate").style.display = "block";
   const d = await r.json();
-  if (d.role === "super") { $("#owner").style.display = "block"; loadList(); loadLog(); return; }
+  if (d.role === "super") { $("#owner").style.display = "block"; loadList(); loadLog(); $("#pwbox").style.display = "none"; }
   $("#mine").style.display = "block";
   const have = !!d.fingerprints, here = (() => { try { return !!localStorage.getItem("fpCred"); } catch (e) { return false; } })();
   $("#fpinfo").textContent = window.PublicKeyCredential ? (have ? "Fingerprint login is on." : "Log in with your fingerprint or phone screen lock instead of typing the password.") : "This phone/browser does not support fingerprint login.";

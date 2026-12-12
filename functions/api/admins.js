@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }) {
   const w = who(request), q = new URL(request.url).searchParams;
   if (!w.role) return J({ error: "Wrong password" }, 401);
   if (q.has("me")) {
-    const n = w.role === "staff" ? (await env.DB.prepare("SELECT COUNT(*) n FROM admin_creds WHERE admin_id=?").bind(w.id).first()).n : 0;
+    const n = (await env.DB.prepare("SELECT COUNT(*) n FROM admin_creds WHERE admin_id=?").bind(w.id).first()).n;
     return J({ role: w.role, name: w.name, fingerprints: n, sms: smsEnabled(env) });
   }
   if (w.role !== "super") return J({ error: "Only the owner can do this" }, 403);
@@ -91,6 +91,7 @@ export async function onRequestPost({ request, env }) {
       const counter = await verifyAssertion(b, c, ch, origin, rpId);
       await env.DB.prepare("UPDATE admin_creds SET counter=? WHERE cred_id=?").bind(counter, c.cred_id).run();
     } catch (e) { return J({ error: "Fingerprint login failed" }, 401); }
+    if (c.admin_id === 0) { await logAction(env, 0, "Owner", "login", "fingerprint"); return J({ token: await issueSession(env, 0), name: "Owner" }); }
     const a = await env.DB.prepare("SELECT * FROM admins WHERE id=?").bind(c.admin_id).first();
     if (!a || !a.pw_hash) return J({ error: "Fingerprint login failed" }, 401);
     if (isBlocked(a)) return J({ error: "Your access is blocked. Please contact the owner." }, 403);
@@ -100,6 +101,23 @@ export async function onRequestPost({ request, env }) {
 
   // ---- signed in ----
   if (!w.role) return J({ error: "Wrong password" }, 401);
+  // fingerprint set-up: for the owner (id 0) and for every admin
+  if (act === "fpBegin") return J({ challenge: await newChal(env, "reg:" + w.id), rpId, userId: String(w.id), name: w.name });
+  if (act === "fpFinish") {
+    const ch = await takeChal(env, "reg:" + w.id);
+    if (!ch) return J({ error: "Try again" }, 400);
+    try {
+      const k = await verifyRegistration(b, ch, origin, rpId);
+      await env.DB.prepare("INSERT OR REPLACE INTO admin_creds (cred_id,admin_id,x,y,counter,created) VALUES (?,?,?,?,0,?)").bind(k.credId, w.id, k.x, k.y, Date.now()).run();
+      await logAction(env, w.id, w.name, "fingerprint added", "");
+      return J({ ok: true, cred: k.credId });
+    } catch (e) { return J({ error: "Could not set up the fingerprint on this phone" }, 400); }
+  }
+  if (act === "fpRemove") {
+    await env.DB.prepare("DELETE FROM admin_creds WHERE admin_id=?").bind(w.id).run();
+    await logAction(env, w.id, w.name, "fingerprint removed", "");
+    return J({ ok: true });
+  }
   if (w.role === "staff") {
     if (act === "changePassword") {
       const a = await env.DB.prepare("SELECT * FROM admins WHERE id=?").bind(w.id).first();
@@ -111,22 +129,6 @@ export async function onRequestPost({ request, env }) {
       await killSessions(env, w.id);   // other phones must sign in again
       await logAction(env, w.id, w.name, "password changed", "");
       return J({ ok: true, token: await issueSession(env, w.id) });
-    }
-    if (act === "fpBegin") return J({ challenge: await newChal(env, "reg:" + w.id), rpId, userId: String(w.id), name: w.name });
-    if (act === "fpFinish") {
-      const ch = await takeChal(env, "reg:" + w.id);
-      if (!ch) return J({ error: "Try again" }, 400);
-      try {
-        const k = await verifyRegistration(b, ch, origin, rpId);
-        await env.DB.prepare("INSERT OR REPLACE INTO admin_creds (cred_id,admin_id,x,y,counter,created) VALUES (?,?,?,?,0,?)").bind(k.credId, w.id, k.x, k.y, Date.now()).run();
-        await logAction(env, w.id, w.name, "fingerprint added", "");
-        return J({ ok: true, cred: k.credId });
-      } catch (e) { return J({ error: "Could not set up the fingerprint on this phone" }, 400); }
-    }
-    if (act === "fpRemove") {
-      await env.DB.prepare("DELETE FROM admin_creds WHERE admin_id=?").bind(w.id).run();
-      await logAction(env, w.id, w.name, "fingerprint removed", "");
-      return J({ ok: true });
     }
     return J({ error: "Only the owner can do this" }, 403);
   }

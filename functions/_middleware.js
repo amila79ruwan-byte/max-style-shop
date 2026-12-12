@@ -35,7 +35,7 @@ export async function onRequest({ request, env, next, waitUntil }) {
   try {
     if (given.startsWith("T:")) {
       const a = await adminBySession(env, given);
-      if (a) who = { id: a.id, name: a.name, role: "staff" };
+      if (a) who = { id: a.id, name: a.name, role: a.owner ? "super" : "staff" };
       // a bad/expired/blocked session is simply not an admin; it is not counted as a wrong password
     } else {
       const k = "adminall:" + (request.headers.get("cf-connecting-ip") || "unknown");
@@ -63,7 +63,7 @@ export async function onRequest({ request, env, next, waitUntil }) {
   const mutating = m !== "GET" && m !== "HEAD" && m !== "OPTIONS";
   let bodyText = "";
   if (mutating && Number(request.headers.get("content-length") || 0) < 3e6) { try { bodyText = await request.clone().text(); } catch (e) {} }
-  if (who.role === "staff") h.set("x-admin-password", env.ADMIN_PASSWORD);
+  if (given.startsWith("T:")) h.set("x-admin-password", env.ADMIN_PASSWORD);
   h.set("x-admin-role", who.role); h.set("x-admin-id", String(who.id)); h.set("x-admin-name", encodeURIComponent(who.name));
   const res = await next(new Request(request, { headers: h }));
   if (mutating) {
